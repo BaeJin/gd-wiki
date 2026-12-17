@@ -1,0 +1,14 @@
+{
+  "name": "gd-wiki-editor",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@milkdown/crepe": "7.25.0",
+    "@milkdown/kit": "7.25.0",
+    "esbuild": "0.28.2"
+  },
+  "private": true
+}

@@ -1,0 +1,28 @@
+{
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "framework": null,
+  "buildCommand": "node configure.cjs"
+}

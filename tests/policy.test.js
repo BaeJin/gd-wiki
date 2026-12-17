@@ -1,0 +1,38 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {policy}=require("../public/relations.js");
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+test("scope matches files, parents and path boundaries",()=>{
+  const all=policy({refreshMinutes:0});
+  assert.ok(all.allows("wiki/pages/a.md"));
+  assert.ok(!all.allows(".index/config.json"));
+  const scoped=policy({refreshMinutes:60,includePaths:["wiki/pages/","memo.md"],excludePaths:["wiki/pages/개인"]});
+  assert.ok(scoped.allows("wiki",true));
+  assert.ok(scoped.allows("memo.md"));
+  assert.ok(!scoped.allows("wiki/pages/개인/a.md"));
+  assert.ok(scoped.allows("wiki/pages/개인용/a.md"));
+  assert.ok(!scoped.allows("wiki/other/a.md"));
+  for(const value of [-1,1.5,"10",null]) assert.throws(()=>policy({refreshMinutes:value}));
+  assert.throws(()=>policy({refreshMinutes:0,excludePaths:["../folder"]}));
+});
+test("watch reads live config and only publishes when due",()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"gd-policy-"));
+  const mount=path.join(dir,"drive");
+  fs.mkdirSync(path.join(mount,".index"),{recursive:true});
+  const file=path.join(mount,".index","config.json");
+  const write=refreshMinutes=>fs.writeFileSync(file,JSON.stringify({refreshMinutes}));
+  const previous=process.env.LOCALAPPDATA;
+  process.env.LOCALAPPDATA=dir;
+  const tick=require("../publisher/watch.cjs");
+  if(previous===undefined) delete process.env.LOCALAPPDATA; else process.env.LOCALAPPDATA=previous;
+  write(0);
+  assert.equal(tick(mount),"manual");
+  fs.mkdirSync(path.join(dir,"GDWiki"));
+  fs.writeFileSync(mount+":user.drive.id","sample");
+  fs.writeFileSync(path.join(dir,"GDWiki","sample.last"),"1000");
+  write(60);
+  assert.equal(tick(mount,3600999),"waiting");
+  assert.equal(tick(mount,3601000,(_,args)=>{assert.equal(args[2],mount);return "test";}),"published");
+  write(0);
+  assert.equal(tick(mount,99999999),"manual");
+});

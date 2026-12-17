@@ -1,0 +1,16 @@
+{
+  "name": "gd-wiki",
+  "version": "0.1.0",
+  "private": true,
+  "repository": "github:BaeJin/gd-wiki",
+  "description": "Open Markdown folders and Google shared drives as a wiki",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node local.cjs",
+    "desktop": "node desktop.cjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT"
+}

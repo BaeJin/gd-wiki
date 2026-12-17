@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GD Wiki</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="link-repair.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #1b1b1b;
+        font:
+          16px/1.7 "Pretendard Variable",
+          Pretendard,
+          "Malgun Gothic",
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 65px;
+        padding: 10px 4vw;
+        border-bottom: 1px solid #d8dfdd;
+      }
+      header b {
+        font-size: 21px;
+        letter-spacing: -0.045em;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+      button {
+        border: 1px solid #c5cecb;
+        background: #fff;
+        border-radius: 5px;
+        padding: 5px 12px;
+        cursor: pointer;
+        color: inherit;
+      }
+      button:hover {
+        background: #eef7f5;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .primary {
+        background: #3ad3c6;
+        border-color: #3ad3c6;
+        font-weight: 650;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #17776d;
+        outline-offset: 2px;
+      }
+      .shell {
+        max-width: 1500px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: minmax(195px, 245px) minmax(0, 1fr);
+        min-height: calc(100vh - 65px);
+      }
+      aside {
+        padding: 25px 16px;
+        background: #f6f8f7;
+        border-right: 1px solid #e0e5e3;
+      }
+      aside b {
+        display: block;
+        margin: 0 0 12px;
+      }
+      input {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid #c5cecb;
+        border-radius: 5px;
+      }
+      #files {
+        margin-top: 12px;
+        max-height: 68vh;
+        overflow: auto;
+      }
+      #files button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        overflow-wrap: anywhere;
+      }
+      #files [aria-current] {
+        background: #d8f3ef;
+      }
+      main {
+        padding: 24px clamp(16px, 3vw, 48px);
+        min-width: 0;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #status {
+        color: #535f5b;
+        font-size: 14px;
+      }
+      .tools {
+        margin: 8px 0;
+      }
+      #panes {
+        display: grid;
+        gap: 24px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 57vh;
+        resize: vertical;
+        border: 1px solid #bdcbc7;
+        border-radius: 6px;
+        padding: 12px;
+        font:
+          14px/1.7 Consolas,
+          monospace;
+      }
+      article {
+        overflow-wrap: anywhere;
+        max-width: 800px;
+      }
+      article h1 {
+        font-size: clamp(30px, 4vw, 48px);
+        line-height: 1.2;
+        letter-spacing: -0.05em;
+      }
+      article h2 {
+        margin-top: 1.5em;
+        line-height: 1.35;
+      }
+      article a {
+        color: #12675e;
+      }
+      article blockquote {
+        margin: 1em 0;
+        padding-left: 16px;
+        border-left: 3px solid #3ad3c6;
+        color: #495651;
+      }
+      article pre {
+        overflow: auto;
+        background: #f0f3f2;
+        padding: 16px;
+      }
+      article code {
+        background: #f0f3f2;
+      }
+      article table {
+        display: block;
+        overflow: auto;
+        border-collapse: collapse;
+      }
+      article td,
+      article th {
+        padding: 6px 12px;
+        border: 1px solid #d7dfdc;
+      }
+      article img {
+        max-width: 100%;
+      }
+      article .missing {
+        color: #805b31;
+        text-decoration: underline dotted;
+      }
+      #conflict {
+        background: #fff4df;
+        padding: 10px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 740px) {
+        .shell {
+          display: block;
+        }
+        aside {
+          border: 0;
+          padding: 14px 18px;
+        }
+        #files {
+          max-height: 135px;
+        }
+        textarea {
+          min-height: 38vh;
+        }
+        header {
+          padding: 9px 16px;
+        }
+      }
+
+      body {
+        color: #202a2a;
+        background: #fff;
+        letter-spacing: -0.015em;
+      }
+      header {
+        padding: 0 26px;
+        height: 66px;
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 5;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+      }
+      button,
+      select,
+      input {
+        font-size: 14px;
+        border-radius: 8px;
+      }
+      select {
+        max-width: 100%;
+        padding: 8px 10px;
+        font-family: inherit;
+        background: white;
+        color: inherit;
+        border: 1px solid #d9e1df;
+      }
+      .shell {
+        grid-template-columns: var(--nav-width, 288px) minmax(0, 1fr);
+        max-width: none;
+      }
+      aside {
+        position: sticky;
+        top: 66px;
+        height: calc(100vh - 66px);
+        height: calc(100dvh - 66px);
+        padding: 12px 13px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: #f7f9f9;
+      }
+      aside b {
+        margin: 0 5px;
+        font-size: 13px;
+      }
+      #files {
+        max-height: none;
+        overflow: auto;
+        margin: 0;
+        flex: 1;
+      }
+      #files button,
+      summary {
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 14px;
+        line-height: 1.55;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      summary {
+        font-weight: 600;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:before {
+        content: "›";
+        display: inline-block;
+        margin-right: 10px;
+        color: #687574;
+      }
+      details[open] > summary:before {
+        transform: rotate(90deg);
+      }
+      /* Align disclosure arrows and icons independently of title length. */
+      #files summary {
+        position: relative;
+        padding-left: 55px;
+        border-radius: 6px;
+      }
+      #files summary::before {
+        position: absolute;
+        left: 0;
+        top: calc(50% - 9px);
+        width: 29px;
+        text-align: center;
+        margin: 0;
+        font-size: 18px;
+        line-height: 1;
+      }
+      #files summary::after {
+        content: "";
+        position: absolute;
+        left: 30px;
+        top: calc(50% - 9px);
+        width: 18px;
+        height: 18px;
+        background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C68D2D' d='M1.5 6A2.5 2.5 0 0 1 4 3.5h5l3 3h8A2.5 2.5 0 0 1 22.5 9v9a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 18Z'/%3E%3Cpath fill='%23F3C461' d='M1.5 9h21v9a2.5 2.5 0 0 1-2.5 2.5H4A2.5 2.5 0 0 1 1.5 18Z'/%3E%3C/svg%3E");
+      }
+      #files [data-doc-id]::before {
+        content: "";
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        vertical-align: -3px;
+        margin-right: 7px;
+        background-color: #778684;
+        mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-10Z M13 2.5v7h7 M8 13h8 M8 17h5'/%3E%3C/svg%3E");
+      }
+      #files .branch-row [data-doc-id]::before,
+      #files [aria-current="page"]::before {
+        background-color: #008575;
+      }
+      #files .leaf-page { padding-left: 31px; }
+      .branch-row {
+        display: flex;
+        align-items: stretch;
+      }
+      #files .branch-arrow {
+        flex: 0 0 29px;
+        width: 29px;
+        text-align: center;
+        padding: 0;
+        color: #687574;
+      }
+      .branch-arrow::before {
+        content: "›";
+        display: inline-block;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .branch-arrow[aria-expanded="true"]::before {
+        transform: rotate(90deg);
+      }
+      #files .branch-row [data-doc-id] {
+        flex: 1;
+        min-width: 0;
+        padding-left: 2px;
+        font-weight: 600;
+      }
+      details > div,
+      .branch-children {
+        margin-left: 9px;
+        border-left: 1px solid #dce3e1;
+        padding-left: 6px;
+      }
+      #files button:hover,
+      summary:hover {
+        background: #e9efee;
+      }
+      #files button[aria-current] {
+        color: #006b5e;
+        background: #d8f4ef;
+        font-weight: 650;
+      }
+      main {
+        padding: 22px clamp(24px, 5vw, 100px) 80px;
+      }
+      #panes article {
+        width: 100%;
+        max-width: 820px;
+        margin: 10px auto;
+      }
+      article {
+        line-height: 1.85;
+      }
+      article h1 {
+        font-size: 36px;
+        margin: 20px 0;
+      }
+      article h2 {
+        font-size: 25px;
+        letter-spacing: -0.04em;
+      }
+      article a {
+        color: #007669;
+        text-underline-offset: 4px;
+        text-decoration-color: #96cfc7;
+      }
+      #preview .video-toggle {
+        margin-inline-start:7px; padding:3px 8px; border:0; border-radius:6px;
+        background:#edf6f4; color:#07685d; font-size:13px; font-weight:550; white-space:nowrap;
+      }
+      #preview .video-toggle:hover { background:#d8ebe6; }
+      #preview .video-panel { display:block; margin:10px 0 16px; text-align:right; line-height:1.6; }
+      #preview .video-panel iframe {
+        display:block; width:100%; aspect-ratio:16/9; min-height:200px;
+        background:#151918; border:0; border-radius:10px; margin-bottom:5px;
+      }
+      #preview .video-panel a { font-size:13px; font-weight:400; }
+      article a:hover {
+        background: #e0f8f4;
+      }
+      article th {
+        background: #eff6f4;
+        text-align: left;
+      }
+      article img {
+        height: auto;
+        border-radius: 6px;
+      }
+      article p {
+        margin: 0.75em 0;
+      }
+      article hr {
+        border: 0;
+        border-top: 1px solid #e4eae8;
+      }
+      #status {
+        font-size: 13px;
+      }
+      #account {
+        font-size: 13px;
+        color: #52605e;
+      }
+      .primary,
+      #edit {
+        background: #106b60;
+        color: white;
+        border-color: #106b60;
+      }
+      #login {
+        max-width: 480px;
+        margin: 18vh auto;
+        padding: 32px;
+      }
+      #login a {
+        display: inline-block;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+      }
+      #login h1 {
+        font-size: 42px;
+        letter-spacing: -0.055em;
+      }
+      @media (max-width: 740px) {
+        header {
+          padding: 0 12px;
+          gap: 5px;
+        }
+        header b {
+          font-size: 17px;
+        }
+        #account {
+          display: none;
+        }
+        .shell {
+          display: block;
+        }
+        aside {
+          position: static;
+          height: auto;
+          padding: 9px 12px 0;
+          gap: 5px;
+        }
+        #files {
+          max-height: clamp(150px, 25dvh, 240px);
+          flex: auto;
+        }
+        main {
+          padding: 15px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        button {
+          padding: 5px 8px;
+        }
+        article h1 {
+          font-size: 29px;
+        }
+      }
+      #map {
+        border: 1px solid #d8e3e1; border-radius: 16px; width:min(1240px,96vw);
+        max-width:96vw; padding:0; color:#203735; overflow:hidden;
+      }
+      #map[open] { display:flex; flex-direction:column; max-height:94dvh; }
+      #map::backdrop { background:#102d2a66; }
+      .map-bar, .map-tabs, #mapLegend, .map-option, .map-key {
+        display:flex; align-items:center; gap:8px;
+      }
+      .map-bar { padding:14px 18px; flex-wrap:wrap; border-bottom:1px solid #dae5e3; }
+      .map-heading { flex:1; white-space:nowrap; }
+      .map-heading b { font-size:17px; letter-spacing:-.04em; }
+      #graphStats { font-size:13px; color:#536b68; margin-left:12px; }
+      .map-tabs { background:#edf3f2; padding:3px; border-radius:9px; gap:2px; }
+      #map button { font-size:13px; font-weight:600; border-radius:7px; }
+      .map-tabs button { border:0; background:transparent; color:#536b68; padding:5px 12px; }
+      .map-tabs [aria-pressed=true] { background:white; color:#006e61; box-shadow:0 1px 4px #112f2920; }
+      .map-option { white-space:nowrap; font-size:13px; margin:0 8px; cursor:pointer; gap:4px; }
+      #map .map-option input { width:15px; height:15px; padding:0; margin:0 2px; accent-color:#008575; }
+      #mapClose { border:0; margin-left:4px; padding:4px 8px; font-size:21px!important; line-height:1.2; }
+      .map-stage { position:relative; height:72vh; min-height:150px; background:#f8fbfa; }
+      #canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+      #mapTip, #mapNotice { position:absolute; pointer-events:none; padding:6px 11px; border-radius:7px; font-size:13px; max-width:min(360px,90%); overflow-wrap:anywhere; }
+      #mapTip { color:white; background:#153c38; box-shadow:0 3px 10px #153c3826; }
+      #mapNotice { top:10px; left:50%; transform:translateX(-50%); color:#37534e; background:#e4efed; }
+      .map-zoom { position:absolute; bottom:14px; right:14px; display:flex; gap:4px; }
+      #map .map-zoom button { box-shadow:0 1px 4px #153c3810; padding:5px 10px; min-width:34px; }
+      .map-footer { display:flex; align-items:center; justify-content:space-between; border-top:1px solid #dae5e3; }
+      #clusterHint { flex:none; padding:0 16px; font-size:12px; color:#526c68; }
+      @media(max-width:850px) {
+        .map-footer { display:block; }
+        #clusterHint { display:block; padding:0 12px 6px; font-size:11px; }
+      }
+      #mapLegend { min-width:0; gap:17px; padding:11px 18px; overflow:auto; white-space:nowrap; color:#4e6360; font-size:12px; }
+      .map-key { gap:6px; }
+      .map-key::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--dot); }
+      .map-key:first-child::before { border:2px solid #113b36; background:#fff; }
+      @media(max-width:740px) {
+        .map-bar { gap:8px; padding:10px 12px; }
+        .map-heading { flex-basis:calc(100% - 46px); }
+        .map-heading b { font-size:15px; }
+        #graphStats { margin-left:6px; font-size:12px; }
+        #mapClose { order:1; }
+        .map-tabs,.map-option { order:2; }
+        .map-option { margin:0; }
+        .map-tabs button { padding:5px 9px; }
+      }
+      #path #renameFile { font-weight:600; color:#10695e; }
+      #renameFile:has(+ #renameForm) { display:none; }
+      #renameForm { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 6px; align-items:center; }
+      #renameName {
+        width:100%; min-width:0; border:0; border-radius:0; padding:3px 0;
+        border-bottom:2px solid #107669; font:inherit; color:inherit; outline:none;
+      }
+      #path #renameForm button { font-size:13px; padding:6px; }
+      #path #cancelRename, #renameScope { color:#617471; }
+      #renameScope { grid-column:1/-1; font:400 12px/1.5 system-ui,sans-serif; }
+      #renameFile::after { content:"✎"; margin-left:5px; }
+      #path button, #backlinks button {
+        background:transparent; border:0; padding:2px 0; color:#12685c; font:inherit;
+        text-align:left; white-space:normal; overflow-wrap:anywhere; max-width:100%;
+      }
+      #path button:hover, #backlinks button:hover { text-decoration:underline; text-underline-offset:3px; }
+      .top {
+        container-type:inline-size;
+        max-width:820px; margin:0 auto; padding:0 0 15px;
+        display:grid; grid-template-columns:minmax(0,1fr) auto;
+        align-items:center; gap:5px 14px;
+        border-bottom:1px solid #e4eae9; color:#627671; font-size:13px;
+      }
+      #path { display:contents; }
+      #path .trail {
+        grid-column:1; grid-row:1; display:flex; gap:8px; min-width:0;
+        align-items:center; line-height:1.45;
+      }
+      #path .trail > * { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
+      #path .trail button { padding:0; }
+      #path .trail button:hover { color:#00685b; }
+      #path .trail i { font-style:normal; flex:none; color:#93a7a3; }
+      #path .trail .expand-trail { flex:none; padding:0 3px; letter-spacing:1px; border-radius:4px; }
+      #path .expand-trail:hover { background:#edf5f3; text-decoration:none; }
+      .trail:not(.expanded) .middle, .trail:not(.expanded).two .collapse-part { display:none; }
+      #path .expanded { flex-wrap:wrap; }
+      #path .expanded i.collapse-part { display:none; }
+      #path .expanded > * { white-space:normal; overflow-wrap:anywhere; }
+      #path .filename {
+        grid-column:1; min-width:0; margin:0; padding:0;
+        font-weight:600; font-size:16px; line-height:1.45; color:#213831;
+        letter-spacing:-.3px; overflow-wrap:anywhere; word-break:keep-all;
+      }
+      .doc-actions {
+        grid-column:2; grid-row:1; display:flex; align-items:center;
+        justify-self:end; gap:3px;
+      }
+      .top:has(.trail) .doc-actions { grid-row:1 / 3; }
+      .doc-actions svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+      .doc-icon { display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:7px; background:none; color:#536460; }
+      .doc-icon:hover, #docMore[aria-expanded=true], #graph:hover { background:#edf5f3; color:#00685b; }
+      .doc-extra { position:relative; }
+      .doc-actions > .doc-icon span, .doc-extra:not(:has(#docMenu > :not([hidden]))) { display:none; }
+      #graph svg, #create svg { width:20px; height:20px; }
+      #docMenu #driveShortcut img { width:20px; height:20px; }
+      #docMenu .doc-icon { height:auto; font-size:14px; color:#243d37; }
+      #docMenu { position:absolute; z-index:5; right:0; top:calc(100% + 5px); padding:5px; border:1px solid #dce6e3; background:white; box-shadow:0 6px 22px #163b3520; border-radius:10px; }
+      #deleteDoc { color:#ac302b; }
+      #deleteDoc:hover { background:#fff0ee; }
+      #confirmTrash { background:#ad302c; color:white; border-color:transparent; }
+      #notices {
+        position:fixed; z-index:30; bottom:calc(22px + env(safe-area-inset-bottom)); left:50%;
+        transform:translateX(-50%); width:max-content; max-width:min(620px,calc(100vw - 24px));
+        display:grid; justify-items:center; gap:8px; pointer-events:none;
+      }
+      #fileNotice, #shareNotice {
+        max-width:100%; min-width:0; display:flex; align-items:center; gap:8px;
+        padding:10px 10px 10px 18px; border-radius:12px;
+        background:#203b36; color:white; box-shadow:0 6px 24px #102d2a35; font-size:14px;
+      }
+      #fileNotice { pointer-events:auto; }
+      #shareNotice { padding:12px 18px; }
+      #shareNotice::before { content:"✓"; color:#90efdc; font-weight:700; }
+      #shareUrl { width:100%; font-size:16px; }
+      #fileNoticeText { min-width:0; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+      #fileNotice button { flex:none; border:0; padding:7px; background:transparent; color:#90efdc; font-weight:600; }
+      #fileNotice button:hover { background:#ffffff18; }
+      #fileNotice #dismissNotice { color:#d1dfdb; font-size:20px; line-height:1; width:34px; }
+      #trashPath { font-weight:600; color:#243732; }
+      #docMenu :is(button,a) { text-decoration:none; width:100%; display:flex; align-items:center; gap:9px; padding:9px 13px; border:0; white-space:nowrap; }
+      #edit, #save { margin-left:7px; min-width:54px; height:34px; padding:0 12px; font-size:14px; font-weight:600; border-radius:7px; white-space:nowrap; }
+      @container (max-width:650px) {
+        .top:has(.trail) .doc-actions { grid-row:1; }
+        #path .filename { grid-row:2; grid-column:1/-1; font-size:15px; }
+        #path .trail { gap:5px; font-size:12px; }
+        #path .trail:not(.expanded) .first { display:none; }
+        #path .trail:not(.expanded).two .collapse-part { display:inline; }
+        .doc-icon { width:32px; }
+        #edit, #save { min-width:46px; padding:0 9px; margin-left:3px; }
+        #path .expanded { grid-row:2; grid-column:1/-1; }
+        #path:has(.expanded) .filename { grid-row:3; }
+      }
+      @container (max-width:430px) {
+        .doc-actions { position:relative; }
+        .doc-extra { position:static; }
+      }
+      @container (max-width:470px) {
+        .top:has(#save:not([hidden])) #path .trail { grid-row:2; grid-column:1/-1; }
+        .top:has(#save:not([hidden])) #path:has(.trail) .filename { grid-row:3; }
+        .top:has(#save:not([hidden])) .doc-actions { grid-column:1/-1; }
+      }
+      #related #backlinks { display:grid; gap:4px; padding:3px 0 3px 16px; border:0; }
+      #backlinks button { justify-self:start; }
+      .leaf-row { display:flex; align-items:center; }
+      #files .leaf-row .leaf-page { flex:1; min-width:0; }
+      #files .folder-more { width:28px; padding:0; flex:0 0 28px; font-size:18px; color:#4f6865; text-align:center; }
+      #files .folder-more:hover { background:#d8ebe6; color:#00695c; }
+      @media (hover:hover) {
+        #files .folder-more { opacity:0; }
+      }
+      #files .folder-row { position:relative; }
+      #files .folder-row > details > summary { padding-right:30px; }
+      #files .folder-row > .folder-more { position:absolute; top:0; right:0; height:34px; }
+      @media (hover:hover) {
+        #files .folder-row:has(> details > summary:hover) > .folder-more,
+        #files .folder-row > .folder-more:is(:hover,:focus,[aria-expanded=true]) { opacity:1; }
+      }
+      #files .folder-menu {
+        position:fixed; inset:auto; margin:0; width:min(230px,calc(100vw - 16px)); padding:5px;
+        border:1px solid #dce6e3; border-radius:10px; background:white; box-shadow:0 6px 22px #163b3520;
+      }
+      #files .folder-menu :is(button,a) {
+        display:flex; align-items:center; gap:7px; width:100%; border:0; border-radius:6px;
+        padding:9px 7px; letter-spacing:-.02em; font:inherit; font-size:14px; color:#243d37; text-decoration:none; background:none;
+      }
+      #files .folder-menu :is(button,a):hover { background:#edf5f3; color:#00685b; }
+      #files .folder-menu svg { flex:none; width:17px; height:17px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+      #unlinkedChildren { max-width:820px; margin:38px auto 0; padding:20px 0 0; border-top:1px solid #dce7e4; }
+      #unlinkedChildren h2 { font-size:14px; line-height:1.5; margin:0 0 10px; color:#526664; font-weight:600; }
+      #childCount { color:#00776b; font-variant-numeric:tabular-nums; margin-left:5px; }
+      #childList { display:grid; gap:2px; }
+      #childList button { display:flex; align-items:center; gap:10px; text-align:left; font:inherit; font-size:15px; padding:8px; background:transparent; border:0; color:#244a47; overflow-wrap:anywhere; }
+      #childList button::before { content:""; flex:none; width:10px; height:13px; border:1.4px solid #64958d; border-radius:2px; background:linear-gradient(#93b8b1,#93b8b1) center 4px/6px 1px no-repeat,linear-gradient(#93b8b1,#93b8b1) center 7px/6px 1px no-repeat; }
+      #childList button:hover { background:#edf6f3; color:#006c5f; }
+      #docSkeleton:not([hidden]) ~ #unlinkedChildren { display:none; }
+      #wikiSuggest .new-child { border-top:1px solid #dce7e4; color:#007467; font-weight:600; }
+      #related {
+        max-width: 820px;
+        margin: 42px auto 0;
+        border-top: 1px solid #dce7e4;
+        padding: 12px 0;
+      }
+      #backlinks,
+      .index {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .index {
+        margin:0 -13px; padding:4px 12px 4px 16px; flex:none;
+        border-top:1px solid #dde6e4; gap:6px; font-size:12px; color:#455f59;
+      }
+      .sync-info { display:flex; flex:1; gap:6px; align-items:center; flex-wrap:wrap; }
+      #syncLabel { display:flex; align-items:center; gap:6px; font-weight:600; white-space:nowrap; }
+      #readMode { display:flex; align-items:center; color:#637c76; }
+      #syncLabel::before {
+        content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8ba29c;
+      }
+      #syncLabel[data-state="ok"]::before { background: #009780; }
+      #syncLabel[data-state="working"]::before { background: #3082ac; }
+      #syncLabel[data-state="error"]::before { background: #cb762b; }
+      #count { font-size:12px; font-variant-numeric:tabular-nums; color:#586d68; }
+      #count:not(:empty)::before { content:"·"; margin-right:6px; }
+      #build { display: grid; place-items: center; color:#106b60; width:30px; height:30px; padding:0; border:0; background:transparent; }
+      #build:hover { background:#e2f1ed; }
+      @media (prefers-reduced-motion: no-preference) {
+        #build[aria-busy="true"] svg { animation: rotateSync 1.2s linear infinite; }
+      }
+      @keyframes rotateSync { to { transform: rotate(360deg); } }
+      #docLoading {
+        position: absolute;
+        inset: auto 0 -2px;
+        height: 3px;
+        overflow: hidden;
+        background: #d8f4ef;
+        pointer-events: none;
+      }
+      #docLoading::after {
+        content: "";
+        display: block;
+        width: 36%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #04ad99 45%, #3ad3c6);
+        border-radius: 3px;
+      }
+      #files button[aria-busy="true"] {
+        position: relative;
+        padding-right: 30px;
+        background: #e6f7f4;
+        color: #006b5e;
+      }
+      #files button[aria-busy="true"]::after {
+        content: "";
+        position: absolute;
+        right: 9px;
+        top: calc(50% - 7px);
+        width: 10px;
+        height: 10px;
+        border: 2px solid #a2e1d8;
+        border-top-color: #007669;
+        border-radius: 50%;
+      }
+      #docSkeleton {
+        max-width: 820px;
+        margin: 40px auto;
+        pointer-events: none;
+      }
+      #docSkeleton i {
+        display: block;
+        height: 13px;
+        margin-bottom: 17px;
+        border-radius: 5px;
+        background: #e9f0ef;
+      }
+      #docSkeleton i:first-child { width: 48%; height: 34px; margin-bottom: 36px; }
+      #docSkeleton i:nth-child(3) { width: 92%; }
+      #docSkeleton i:nth-child(4) { width: 67%; margin-bottom: 44px; }
+      #docSkeleton i:last-child { width: 81%; }
+      #docSkeleton:not([hidden]) ~ #related { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #docLoading::after { animation: loadingLine 1.4s ease-in-out infinite; }
+        #files button[aria-busy="true"]::after { animation: rotateSync .8s linear infinite; }
+        #docSkeleton { animation: loadingPage 1s ease-in-out infinite alternate; }
+      }
+      @keyframes loadingLine { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
+      @keyframes loadingPage { to { opacity: .45; } }
+      #home { padding: 0; border: 0; background: transparent; }
+      #home:hover { color: #007669; }
+      aside { min-width: 0; }
+      .search-row, #searchForm footer {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      }
+      .nav-search {
+        flex:none; display:flex; align-items:center; gap:6px; border:1px solid #cddad7;
+        padding:2px 3px 2px 10px; background:#fff; border-radius:9px; color:#657d77;
+      }
+      .nav-search:focus-within { border-color:#008575; box-shadow:0 0 0 2px #00857515; }
+      .nav-search > svg { flex:none; }
+      #filter { min-width:0; padding:4px 0; border:0; outline:none; background:none; font-size:14px; }
+      #filter::placeholder { color:#647772; }
+      .nav-search::after { content:""; order:1; height:16px; border-left:1px solid #dce5e3; }
+      .nav-search #advanced { order:2; font-weight:600; font-size:12px; white-space:nowrap; }
+      .nav-search #advanced[data-active] { background:#d8f3ef; color:#006b5e; }
+      #advanced, #clearSearch, #closeSearch, #resetForm {
+        display: flex; gap: 5px; align-items: center; flex-shrink: 0;
+        background: transparent; border: 0; font-size: 13px; padding: 4px 6px; color: #17685e;
+      }
+      #advanced:hover, #clearSearch:hover, #resetForm:hover, #closeSearch:hover { background: #e2f1ed; }
+      #results { font-size: 13px; color: #17685e; }
+      .activity {
+        max-height: 90px; padding:0 3px 7px; flex:none; overflow:auto; overflow-wrap:anywhere;
+        font-size: 12px; line-height: 18px; color: #576963;
+      }
+      .activity:not(:has(span:not(:empty))) { display:none; }
+      aside:has(#syncLabel[data-state="error"]) #status { color:#96440e; }
+      #status { font-size: inherit; }
+      #progress { color: #007669; }
+      #progress:not(:empty) + #status { display: none; }
+      #searchDialog {
+        width: min(458px, 94vw); max-height: 94dvh; color: inherit;
+        padding: 0; border: 1px solid #dbe7e4; border-radius: 16px;
+        box-shadow: 0 18px 64px #12393226;
+      }
+      #searchDialog::backdrop { background: #102d2a55; }
+      #searchForm, #extraFilters section { display: grid; gap: 15px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+      #searchForm { padding: clamp(16px, 4vw, 24px); font-size: 14px; gap: 11px; }
+      #searchHeading { font-size: 21px; margin: 0; letter-spacing: -0.04em; }
+      #closeSearch { font-size: 24px; line-height: 1; color: #526660; }
+      #searchForm label { font-weight: 600; min-width: 0; }
+      #searchForm input, #searchForm select { margin-top: 5px; font-weight: 400; width: 100%; height: 40px; }
+      #searchForm :focus-visible { outline: 2px solid #17776d; outline-offset: 1px; }
+      #extraFilters summary { padding: 6px 0; color: #14675d; }
+      #extraFilters section { margin-top: 3px; gap: 9px; }
+      #driveFilters { display:grid; gap:9px; border-bottom:1px solid #dce6e3; padding-bottom:12px; }
+      #driveFilters .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      #driveFilters input, #driveFilters select { min-width:0; padding:6px; }
+      @media(max-width:380px) { #driveFilters .pair { grid-template-columns:1fr; } }
+      #coverage { color: #586964; font-size: 13px; }
+      .property { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+      #searchForm .check { display: flex; align-items: center; gap: 7px; font-weight: 400; }
+      #searchForm .check input { width: 16px; height: 16px; accent-color: #106b60; margin: 0; }
+      #searchNotice { color: #815328; font-size: 13px; }
+      #searchNotice:empty { display: none; }
+      #searchForm footer { position: sticky; bottom: 0; background: white; padding: 12px 0 8px; margin-bottom: -8px; border-top: 1px solid #dce6e3; }
+      #applySearch { min-width: 96px; padding: 7px 18px; }
+      @media (max-width: 740px) {
+        #filter { font-size:16px; }
+        .index { margin:0 -12px; padding:2px 10px 2px 14px; }
+        #build { width:34px; height:34px; }
+        #searchForm input, #searchForm select { font-size: 16px; }
+      }
+      #files {
+        min-height: 80px;
+      }
+      article h1,
+      article h2,
+      article h3 {
+        scroll-margin-top: 90px;
+      }
+      article table th {
+        white-space: nowrap;
+      }
+      article td {
+        min-width: 105px;
+      }
+      @media (max-width: 740px) {
+        header {
+          height: auto;
+          flex-wrap: wrap;
+          gap: 0;
+        }
+        header .tools {
+          gap: 4px;
+        }
+        .map-stage {
+          height: 62dvh;
+        }
+      }
+    </style>
+    <style>
+      #emptyDrive { text-align:center; padding:12vh 0 0; }
+      #emptyDrive h2 { font-size:20px; }
+      #emptyDrive a { color:#007669; font-size:14px; }
+
+      header .brand-group, #projects, .picker-heading, .picker-search, #projectOptions button {
+        display: flex; align-items: center; min-width: 0;
+      }
+      header .brand-group { gap: 22px; }
+      header .tools, #home, #projects svg, #projectOptions svg { flex: none; }
+      #account { max-width:24vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      #home { position: relative; }
+      .desktop-mode #home::after { display:none; }
+      #home::after { content:""; position:absolute; top:50%; right:-15px; transform:translateY(-50%) rotate(17deg); height:20px; border-left:1px solid #c9d6d3; }
+      #projects { gap:8px; padding:7px 10px; max-width:min(42vw,440px); border-color:transparent; color:#243a36; font-weight:600; font-size:15px; }
+      #projectName { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      #projects:hover, #projects[aria-expanded=true] { background:#edf6f4; color:#006b5e; }
+      #projects[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+      .drive-mark { color:#087c6b; }
+      #projectMenu {
+        position:fixed; margin:0; width:min(360px,calc(100vw - 24px));
+        max-height:calc(100dvh - 86px); padding:0; color:inherit;
+        border:1px solid #dae6e3; border-radius:14px;
+        box-shadow:0 14px 44px #102d2a20, 0 2px 6px #102d2a0c;
+      }
+      body:not(.locked) #driveWelcome:not([hidden]) { max-width:560px; margin:clamp(56px,17vh,190px) auto 48px; padding:0 22px; text-align:center; word-break:keep-all; }
+      body.no-project .shell { display:none!important }
+      #crossDrive h2 { font-size:20px; line-height:1.45; margin:0 0 12px; }
+      #crossStatus { color:#526661; font-size:14px; margin:10px 0 20px; }
+      #crossRoute:empty, #crossName:empty { display:none; }
+      @media (max-width:480px) {
+        #crossDrive button { padding:9px 7px; font-size:13px; }
+        #crossDrive #crossAdd:not([hidden]) { flex:1 0 100%; }
+        #crossDrive #crossGo:not(.primary) { flex:1; }
+      }
+      #driveWelcome h1 { font-size:clamp(21px,4vw,27px); line-height:1.4; margin:14px 0 10px; letter-spacing:-.045em; overflow-wrap:anywhere; }
+      #driveWelcome p { white-space:pre-line; color:#566b67; font-size:15px; margin:0 0 24px; }
+      #driveWelcome button, #saveChoice { border-radius:9px; padding:9px 17px; font-size:15px; }
+      #driveWelcome .primary:hover, #saveChoice:hover { background:#28c5b8; }
+      #welcomeList { margin:8px 4px; }
+      #projectActions { display:flex; align-items:center; justify-content:space-between; padding:6px 9px; border-top:1px solid #e4edeb; flex:none; }
+      #projectActions button { border:0; padding:8px; color:#026f60; font-size:14px; font-weight:600; }
+      #projectActions #manageDrives { color:#536a65; font-weight:500; }
+      #projectConfirm { padding:6px 18px 18px; overflow:auto; overflow-wrap:anywhere; }
+      #projectConfirm strong { font-size:18px; }
+      #projectConfirm p,#projectError { color:#526661; font-size:14px; line-height:1.65; word-break:keep-all; margin:6px 0 15px; }
+      #projectError { color:#a0332b; padding:0 16px; }
+      #saveChoice { width:100%; }
+      #projectOptions .action-label { margin-left:auto; flex:none; color:#087568; font-size:13px; }
+      #projectMenu [hidden],#driveWelcome[hidden],#driveWelcome [hidden] { display:none!important; }
+      #projectMenu[open] { display:flex; flex-direction:column; }
+      #projectMenu::backdrop { background:transparent; }
+      .picker-heading { gap:7px; padding:12px 12px 8px 17px; font-size:14px; }
+      #projectCount { color:#067b6c; font-weight:600; font-variant-numeric:tabular-nums; }
+      #closeProjects { margin-left:auto; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; color:#58716b; }
+      .picker-search { position:relative; margin:0 12px 10px; color:#607974; flex:none; }
+      .picker-search svg { position:absolute; left:11px; }
+      #projectSearch { padding-left:35px; background:#f8faf9; }
+      #projectSearch:focus { outline:2px solid #d8f4ee; border-color:#269889; }
+      #projectOptions { overflow:auto; overscroll-behavior:contain; padding:0 7px 7px; max-height:340px; }
+      #projectOptions button { gap:10px; padding:9px 10px; text-align:left; width:100%; border:0; font-size:14px; overflow-wrap:anywhere; }
+      #projectOptions button:hover, #closeProjects:hover { background:#f0f5f4; }
+      #projectOptions button:focus-visible { outline-offset:-2px; }
+      #projectOptions [aria-current=true] { background:#e1f7f1; color:#036554; font-weight:650; }
+      #projectOptions [aria-current=true]::after { content:""; width:10px; height:5px; border:solid #078474; border-width:0 0 2px 2px; transform:rotate(-45deg); margin:0 3px 3px auto; flex:none; }
+      #noProjects { text-align:center; font-size:14px; color:#596d69; margin:12px 12px 24px; }
+      @media (max-width:740px) {
+        header { flex-wrap:nowrap; gap:8px; }
+        #home img { width: 34px; height: 24px; }
+        header .brand-group { gap:14px; }
+        .desktop-mode #home::after { display:none; }
+      #home::after { right:-9px; height:16px; }
+        #projects { padding:7px 3px; font-size:14px; gap:3px; max-width:none; }
+        #projects .drive-mark { display:none; }
+        #projectSearch { font-size:16px; }
+        #logout { font-size:12px; padding:5px 7px; }
+      }
+      @media (max-width:370px) {
+        header { padding:0 8px; }
+        header b { font-size:15px; gap:6px; }
+      }
+      body.locked > :not(#gate) {
+        display: none !important;
+      }
+      body:not(.locked) #gate {
+        display: none;
+      }
+      #gate {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #f5f8f7;
+        padding: 24px;
+      }
+      body.restoring #gate section, body:not(.restoring) #sessionLoading { display:none; }
+      body.restoring #gate { background:white; }
+      #sessionLoading {
+        display:grid; grid-template-columns:auto auto; align-items:center; gap:20px 13px;
+        color:#192e2b; font-size:25px; font-weight:750; letter-spacing:-.05em;
+        line-height:1.2; animation:showLoading .18s .3s backwards;
+      }
+      #sessionLoading i {
+        grid-column:1/-1; height:2px; border-radius:2px; overflow:hidden; background:#e3eeec;
+      }
+      #sessionLoading i::after {
+        content:""; display:block; width:36%; height:100%; border-radius:inherit;
+        background:linear-gradient(90deg,#42b9ab,#0098a4);
+      }
+      @keyframes showLoading { from { opacity:0; } to { opacity:1; } }
+      @media (prefers-reduced-motion:no-preference) {
+        #sessionLoading i::after { animation:loadingLine 1.35s ease-in-out .3s infinite; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        #sessionLoading { animation-duration:0s; }
+        #sessionLoading i::after { width:100%; }
+      }
+      #gate section {
+        width: min(420px, 100%);
+        background: white;
+        border: 1px solid #dce6e3;
+        border-radius: 20px;
+        padding: clamp(24px, 5vw, 44px);
+        box-shadow: 0 12px 40px #16483c09;
+      }
+      #gate h1 {
+        font-size: 32px;
+        letter-spacing: -0.06em;
+        margin: 22px 0 4px;
+      }
+      #gate p {
+        word-break: keep-all;
+        text-wrap: balance;
+        margin: 0;
+        color: #556764;
+        font-size: 15px;
+      }
+      #gate .scope-note { margin-top:14px; font-size:13px; line-height:1.6; text-wrap:pretty; }
+      #gate .mark { display: block; }
+      #gate button {
+        width: 100%;
+        margin: 26px 0 12px;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      #gate #gateStatus {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    </style>
+    <style>
+      .edit-dialog { width:min(440px,94vw); max-height:88dvh; padding:24px; border:1px solid #d7e4e0; border-radius:16px; color:inherit; font-size:14px; }
+      .edit-dialog::backdrop { background:#102d2a55; }
+      .edit-dialog h2 { font-size:20px; margin:0; letter-spacing:-.04em; }
+      .edit-dialog p { overflow-wrap:anywhere; color:#485d58; }
+      .edit-dialog footer,.editor-head { display:flex; align-items:center; gap:8px; }
+      .edit-dialog footer { justify-content:flex-end; margin-top:20px; }
+      #compareDialog { width:min(1024px,94vw); }
+      .diff-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+      .diff-columns pre { height:50vh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; background:#f6f9f8; font:14px/1.65 Consolas,monospace; }
+      #remoteText mark { background:#ffdfbd; }
+      #draftText mark { background:#c5f5df; }
+      #writer, #panes.editing #preview { min-width:0; }
+      .editor-head { justify-content:space-between; color:#415c56; font-size:14px; }
+      #editState { color:#006e60; }
+      .top:has(#save:not([hidden])) #edit { background:white; color:#405a54; border-color:#c5cecb; }
+      #save:disabled { background:#d7e8e5; color:#506761; border-color:transparent; }
+      #source { display:block; margin-top:10px; min-height:60vh; tab-size:2; }
+      #source:focus { outline:2px solid #148176; outline-offset:1px; }
+      #conflict,#writeStatus { margin:10px 0; font-size:14px; border-radius:8px; padding:12px; }
+      #writeStatus { background:#eaf7f2; color:#12594d; }
+      #writeStatus[data-error] { background:#fff1e5; color:#853606; }
+      #edit:disabled { color:#536b68; background:#f1f5f4; border-color:#dae6e3; }
+      @media(max-width:740px){
+        .diff-columns { grid-template-columns:1fr; }
+        .diff-columns pre { height:22vh; }
+        #newName,#source { font-size:16px; }
+      }
+    </style>
+    <style>
+      #navResize { display:none; }
+      #navEdge {
+        display:grid; place-items:center; position:fixed; left:0; top:calc(50dvh - 32px);
+        z-index:4; height:64px; width:20px; padding:0; color:#17685e; background:#edf6f4;
+        border:1px solid #d2e6e1; border-left:none; border-radius:0 10px 10px 0;
+      }
+      #navEdge[aria-expanded=true] svg { transform:rotate(180deg); }
+      @media (min-width:741px) {
+        #navEdge[aria-expanded=true] { display:none; }
+        #navigation { z-index:2; width:var(--nav-panel, 288px); justify-self:end; }
+        .nav-closed #navigation { visibility:hidden; pointer-events:none; }
+        @media (prefers-reduced-motion:no-preference) {
+          .nav-slide { transition:grid-template-columns .32s cubic-bezier(.32,0,.18,1); }
+          .nav-slide.nav-closed #navigation { transition:visibility 0s .32s; }
+        }
+        #navResize {
+          display:grid; place-items:center; position:absolute; inset:0 -7px 0 auto;
+          width:12px; cursor:col-resize; touch-action:none; outline:none;
+        }
+        #navResize::before, #navResize::after {
+          content:""; position:absolute; width:3px; border-radius:3px;
+        }
+        #navResize::before { height:100%; background:transparent; }
+        #navResize::after { height:32px; background:#b9cdc9; }
+        #navResize:hover::before, #navResize:focus-visible::before,
+        .nav-drag #navResize::before { background:#008575; }
+        .nav-drag, .nav-drag * { cursor:col-resize !important; user-select:none; }
+      }
+      @media (max-width:740px) {
+        header { height:56px; min-height:56px; }
+        .shell { overflow-x:clip; min-height:calc(100dvh - 56px); }
+        #navigation {
+          position:fixed; inset:56px 0 0; height:auto; z-index:3;
+          padding-bottom:env(safe-area-inset-bottom); transform:translateX(-100%);
+        }
+        #files { max-height:none; flex:1; min-height:0; overscroll-behavior:contain; padding-right:32px; }
+        #filter { font-size:16px; }
+        #navEdge::before { content:""; position:absolute; inset:-4px -10px -4px 0; }
+        main { padding-left:23px; }
+        body:has(.show-navigation) { overflow:hidden; }
+        .show-navigation #navigation { transform:translateX(0); }
+        .show-navigation main { transform:translateX(100%); }
+        .show-navigation #navEdge {
+          transform:translateX(calc(100vw - 100%));
+          border-left:1px solid #d2e6e1; border-right:none; border-radius:10px 0 0 10px;
+        }
+        .show-navigation #navEdge::before { inset:-4px 0 -4px -10px; }
+        @media (prefers-reduced-motion:no-preference) {
+          #navigation, main, #navEdge { transition:transform .32s cubic-bezier(.32,0,.18,1); }
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="rich.css">
+    <noscript><style>body.restoring #gate section { display:block; } #sessionLoading { display:none; }</style></noscript>
+  </head>
+  <body class="locked restoring">
+    <div id="gate">
+      <div id="sessionLoading" role="progressbar" aria-label="GD Wiki 불러오는 중">
+        <img src="logo.svg" alt="" width="51" height="36" />
+        <span>GD Wiki</span>
+        <i aria-hidden="true"></i>
+      </div>
+      <section>
+        <img class="mark" src="logo.svg" alt="" width="78" height="55" />
+        <h1>GD Wiki</h1>
+        <p>Google 계정으로 공유 드라이브를 연결하세요.</p>
+        <p class="scope-note">열람과 편집을 위해 로그인 시 전체 Google Drive 권한을 요청합니다. 선택한 공유 드라이브 밖에서도 내 계정 권한에 따라 파일을 조회·생성·수정·삭제할 수 있습니다. 드라이브 목록을 계정별로 저장하기 위해 앱 데이터 권한도 요청합니다.</p>
+        <button class="primary" id="signIn" disabled>
+          Google 계정으로 로그인
+        </button>
+        <div id="desktopActions" hidden>
+          <button class="primary" id="openFolder">Markdown 폴더 열기</button>
+          <button id="tryDemo" style="margin-top:0">예시 둘러보기</button>
+        </div>
+        <p id="gateStatus" role="status">로그인을 준비하고 있습니다.</p>
+        <noscript>로그인하려면 JavaScript를 켜 주세요.</noscript>
+      </section>
+    </div>
+    <header>
+      <div id="docLoading" role="progressbar" aria-label="문서 불러오는 중" hidden></div>
+      <div class="brand-group">
+        <button id="home" title="프로젝트 홈으로 이동"><b><img src="logo.svg" alt="" width="42" height="30" />GD Wiki</b></button>
+        <button id="projects" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="projectMenu" hidden>
+          <svg class="drive-mark" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M3 13 5.5 5h13l2.5 8M5 13h14q2 0 2 2v3q0 2-2 2H5q-2 0-2-2v-3q0-2 2-2Z"/><path d="M7 16.5h.1m3.4 0h.1"/>
+          </svg>
+          <span id="projectName">공유 드라이브 선택</span>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
+      </div>
+      <div class="tools">
+
+        <span id="account"></span><button hidden id="logout">로그아웃</button>
+      </div>
+    </header>
+    <section id="driveWelcome" hidden aria-labelledby="welcomeTitle">
+      <svg aria-hidden="true" width="88" height="72" viewBox="0 0 88 72" fill="none">
+        <path d="M12 49 20 18q1-4 6-4h35q5 0 6 4l8 31" fill="#d7f5ee" stroke="#137a6d" stroke-width="2"/>
+        <path d="M26 24h32m-35 8h38" stroke="#80cabc" stroke-width="2" stroke-linecap="round"/>
+        <rect x="11" y="41" width="65" height="21" rx="6" fill="white" stroke="#137a6d" stroke-width="2"/>
+        <circle cx="21" cy="51" r="2" fill="#137a6d"/><circle cx="29" cy="51" r="2" fill="#137a6d"/>
+        <circle cx="69" cy="18" r="14" fill="#36d1bf" stroke="white" stroke-width="3"/>
+        <path d="M64 18h10m-5-5v10" stroke="#123e38" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h1 id="welcomeTitle">첫 공유 드라이브를 추가하세요</h1>
+      <p id="welcomeText">위키에서 자주 쓰는 드라이브만 골라 보세요.<br>선택한 목록은 내 Google 계정에 저장됩니다.</p>
+      <button type="button" class="primary" id="welcomeAdd">＋ 공유 드라이브 추가</button>
+      <button type="button" id="welcomeList" hidden>내 목록 보기</button>
+    </section>
+    <dialog id="projectMenu" aria-labelledby="projectTitle">
+      <div class="picker-heading">
+        <strong id="projectTitle">공유 드라이브</strong><span id="projectCount"></span>
+        <button id="closeProjects" aria-label="드라이브 목록 닫기"><svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8m0-8-8 8"/></svg></button>
+      </div>
+      <label class="picker-search" id="pickerFilter">
+        <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 4.2 4.2"/></svg>
+        <input id="projectSearch" type="search" autocomplete="off" placeholder="드라이브 이름 검색" aria-label="드라이브 이름 검색" autofocus>
+      </label>
+      <div id="projectOptions"></div>
+      <p id="noProjects" role="status" hidden>검색 결과가 없습니다.</p>
+      <div id="projectConfirm" hidden>
+        <strong id="choiceName"></strong>
+        <p id="choiceText"></p>
+        <button id="saveChoice" class="primary" type="button"></button>
+      </div>
+      <p id="projectError" role="alert" hidden></p>
+      <div id="projectActions">
+        <button id="addDrive" type="button">＋ 추가하기</button>
+        <button id="manageDrives" type="button">관리</button>
+        <button id="backDrives" type="button" hidden>← 내 목록</button>
+      </div>
+    </dialog>
+    <div class="shell">
+      <button id="navEdge" type="button" aria-controls="navigation" aria-label="문서 목록 열기">
+        <svg width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 5 5-5 5"/></svg>
+      </button>
+      <aside id="navigation">
+        <div id="navResize" role="separator" aria-label="탐색창 너비" aria-controls="navigation" aria-orientation="vertical" tabindex="0" title="드래그하여 너비 조절 · 왼쪽 끝으로 밀어 접기"></div>
+        <button id="connect" hidden>폴더 연결</button>
+        <div class="nav-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+          </svg>
+          <input id="filter" type="search" aria-label="문서 제목 검색" placeholder="문서 제목 검색" />
+          <button id="advanced" aria-haspopup="dialog" aria-controls="searchDialog">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M1 5h3m4 0h7M1 11h7m4 0h3"/><circle cx="6" cy="5" r="2"/><circle cx="10" cy="11" r="2"/>
+            </svg>고급 검색
+          </button>
+        </div>
+        <div id="results" class="search-row" hidden>
+          <span id="resultCount" role="status"></span>
+          <button id="clearSearch">검색 해제</button>
+        </div>
+        <div id="files"></div>
+        <div class="index">
+          <div class="sync-info">
+            <span id="syncLabel" role="status">연결 중</span>
+            <small id="count"></small>
+          </div>
+          <span id="readMode" role="img" aria-label="읽기 전용" title="읽기 전용 · 원본 변경 사항 자동 확인" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+            </svg>
+          </span>
+          <button id="build" disabled aria-label="동기화" title="Drive 변경 사항과 문서 연결 동기화">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>
+            </svg>
+          </button>
+          <button id="exportIndex" hidden>index.json 받기</button>
+        </div>
+        <small id="temporarySession" hidden>Google에서 로그인 연장을 허용하지 않아 이 탭에서만 로그인됩니다.</small>
+        <div class="activity" role="status">
+          <span id="progress"></span><span id="status"></span>
+        </div>
+      </aside>
+      <main>
+        <div class="top">
+          <nav id="path" aria-label="문서 경로"></nav>
+          <div class="doc-actions">
+            <a id="driveShortcut" class="doc-icon" hidden target="_blank" rel="noopener noreferrer" title="Google Drive에서 원본 열기 (새 탭)" aria-label="Google Drive에서 원본 열기 (새 탭)">
+              ↗ <span>Google Drive에서 원본 열기</span>
+            </a>
+            <button id="shareDoc" type="button" class="doc-icon" hidden title="공유하기 · GD Wiki 링크 복사" aria-label="공유하기 · GD Wiki 링크 복사">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
+            </button>
+            <button id="create" class="doc-icon" hidden title="하위 문서 만들기" aria-label="하위 문서 만들기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8L14 2.5ZM14 3v5h5M9 14h6m-3-3v6"/></svg><span>하위 문서 만들기</span>
+            </button>
+            <div class="doc-extra">
+              <button id="docMore" class="doc-icon" aria-expanded="false" aria-controls="docMenu" aria-label="문서 더보기" title="문서 더보기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+              </button>
+              <div id="docMenu" hidden>
+                <button id="graph" class="doc-icon" title="연결 그래프" aria-label="연결 그래프">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6.6 11 12l4.8-6.3M11 12l7 2.4M11 12l-4.7 6.2M17.8 6l1.7 6.8"/>
+                    <circle cx="11" cy="12" r="3.2" fill="currentColor" stroke="none"/>
+                    <circle cx="4.5" cy="5" r="2.2"/>
+                    <circle cx="17.3" cy="4" r="2.2"/>
+                    <circle cx="20" cy="15" r="2.2"/>
+                    <circle cx="5" cy="20" r="2.2"/>
+                  </svg>
+                  <span>연결 그래프</span>
+                </button>
+                <button id="deleteDoc" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>문서 삭제</button>
+              </div>
+            </div>
+            <button id="edit">편집</button>
+            <button class="primary" id="save" hidden>원본 저장</button>
+          </div>
+        </div>
+        <div id="conflict" hidden role="alert">
+          <strong>Drive 원본이 변경되어 저장을 멈췄습니다.</strong>
+          <div>작성한 내용은 이 탭에 남아 있습니다. 최신 원본을 열면 작성 중인 내용이 교체됩니다.</div>
+          <div class="tools">
+            <button id="compare">변경 내용 비교</button>
+            <button id="reload">최신 원본 열기</button>
+          </div>
+        </div>
+        <div id="writeStatus" role="status" hidden></div>
+        <div id="docSkeleton" hidden aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <section id="emptyDrive" hidden>
+          <h2>표시할 Markdown 문서가 없습니다</h2>
+          <a id="openDrive" target="_blank" rel="noopener noreferrer">Google Drive에서 열기 ↗</a>
+        </section>
+        <div id="panes">
+          <div id="writer" hidden>
+            <div class="editor-head">
+              <div class="mode-switch" role="group" aria-label="편집 화면">
+                <button id="richMode" aria-pressed="false">문서 편집</button>
+                <button id="rawMode" aria-pressed="true">Markdown 원문</button>
+                <button id="previewMode" aria-pressed="false">미리보기</button>
+              </div>
+              <span class="rich-hint"><kbd>/</kbd> 블록 추가　<kbd>[[</kbd> 문서 연결</span>
+              <small id="editState"></small>
+              <div class="draft-controls" role="group" aria-label="편집 이력">
+                <button id="draftUndo" type="button" disabled aria-label="실행 취소" title="실행 취소 (Ctrl/⌘ Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/></svg></button>
+                <button id="draftRedo" type="button" disabled aria-label="다시 실행" title="다시 실행 (Ctrl/⌘ Shift Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0-6 6v2"/></svg></button>
+              </div>
+            </div>
+            <div id="richPane" hidden>
+              <details id="metaBox" hidden>
+                <summary>문서 속성</summary>
+                <dl id="driveProps"></dl>
+                <label id="yamlLabel">Markdown 속성 · YAML<textarea id="yamlText" spellcheck="false" rows="4"></textarea></label>
+              </details>
+              <div id="richHost"></div>
+            </div>
+            <input
+              type="file"
+              id="imageFile"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+              hidden
+            /><textarea
+              id="source"
+              aria-label="Markdown 원문"
+              spellcheck="false"
+            ></textarea>
+          </div>
+          <article id="preview" aria-label="Markdown 미리보기"></article>
+        </div>
+        <section id="unlinkedChildren" hidden aria-labelledby="childHeading">
+          <h2 id="childHeading">본문에 없는 하위 문서 <span id="childCount"></span></h2>
+          <div id="childList"></div>
+        </section>
+        <details id="related" hidden>
+          <summary id="backCount">이 문서를 참조하는 문서</summary>
+          <div id="backlinks"></div>
+        </details>
+      </main>
+    </div>
+    <div id="wikiSuggest" role="listbox" aria-label="연결할 문서" hidden></div>
+    <dialog id="repairDialog" aria-labelledby="repairTitle" aria-describedby="repairStatus">
+      <div class="repair-head">
+        <h2 id="repairTitle">문서 연결 확인</h2>
+        <button id="repairClose" aria-label="닫기">×</button>
+      </div>
+      <div class="repair-origin">
+        <strong id="repairLabel" dir="auto"></strong>
+        <a id="repairOriginal" target="_blank" rel="noopener noreferrer">Drive에서 확인 ↗</a>
+      </div>
+      <p id="repairStatus" role="status"></p>
+      <div id="repairChooser" hidden>
+        <input id="repairQuery" type="search" placeholder="문서 이름 또는 폴더 검색" aria-label="연결할 문서 검색" autocomplete="off">
+        <div class="repair-caption" id="repairCaption" aria-live="polite"></div>
+        <div id="repairResults" role="group" aria-labelledby="repairCaption"></div>
+        <div id="repairSelection" hidden>
+          <strong id="repairPath"></strong>
+          <button id="repairPreview">미리보기</button>
+          <pre id="repairSnippet" tabindex="0" hidden></pre>
+        </div>
+      </div>
+      <p id="repairNotice" role="alert"></p>
+      <div class="repair-actions">
+        <button id="repairCancel">취소</button>
+        <button id="repairApply" class="primary" disabled>이 링크만 변경</button>
+      </div>
+    </dialog>
+    <template id="folderActions">
+      <button type="button" class="folder-more" aria-expanded="false">⋯</button>
+      <div class="folder-menu" popover="auto">
+        <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8L14 2.5ZM14 3v5h5M9 14h6m-3-3v6"/></svg>하위 문서 만들기</button>
+        <a target="_blank" rel="noopener noreferrer">↗ Google Drive에서 원본 열기</a>
+      </div>
+    </template>
+    <div id="notices">
+      <div id="shareNotice" role="status" hidden>GD Wiki 링크를 복사했습니다.</div>
+      <div id="fileNotice" hidden>
+        <span id="fileNoticeText" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button id="undoFile" type="button" aria-describedby="fileNoticeText">실행 취소</button>
+        <button id="dismissNotice" type="button" aria-label="알림 닫기">×</button>
+      </div>
+    </div>
+    <dialog id="shareDialog" class="edit-dialog" aria-labelledby="shareTitle">
+      <form method="dialog">
+        <h2 id="shareTitle">문서 링크 복사</h2>
+        <p>브라우저에서 자동 복사를 허용하지 않았습니다. 아래 링크를 직접 복사하세요.</p>
+        <input id="shareUrl" aria-label="GD Wiki 문서 링크" readonly autofocus />
+        <footer><button>닫기</button></footer>
+      </form>
+    </dialog>
+    <dialog id="trashDialog" class="edit-dialog" aria-labelledby="trashTitle" aria-describedby="trashPath trashScope">
+      <form method="dialog">
+        <h2 id="trashTitle">문서를 휴지통으로 옮길까요?</h2>
+        <p id="trashPath"></p>
+        <p id="trashScope">이 파일만 Google Drive 휴지통으로 이동합니다. 폴더와 하위 문서는 그대로 남습니다. 다른 문서에서 이 파일로 연결한 링크는 열리지 않을 수 있습니다.</p>
+        <footer>
+          <button autofocus value="cancel" id="cancelTrash">취소</button>
+          <button value="yes" id="confirmTrash">휴지통으로 이동</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="createDialog" class="edit-dialog" aria-labelledby="createTitle">
+      <form id="createForm">
+        <h2 id="createTitle">새 문서</h2>
+        <p id="targetFolder"></p>
+        <label>문서 이름<input id="newName" required maxlength="180" autocomplete="off" placeholder="예: 주간 회의록" /></label>
+        <p id="createHint">이 폴더에 Markdown 파일을 만듭니다.</p>
+        <footer><button id="cancelCreate" type="button">취소</button><button class="primary" id="confirmCreate">문서 만들기</button></footer>
+      </form>
+    </dialog>
+    <template id="renameTemplate">
+      <form id="renameForm" class="filename">
+        <input id="renameName" aria-label="새 파일명" aria-describedby="renameScope" maxlength="180" autocomplete="off" required />
+        <button id="confirmRename">확인</button>
+        <button id="cancelRename" type="button">취소</button>
+        <small id="renameScope"></small>
+      </form>
+    </template>
+    <dialog id="compareDialog" class="edit-dialog" aria-labelledby="compareTitle">
+      <h2 id="compareTitle">변경 내용 비교</h2>
+      <p>처음부터 마지막으로 달라진 줄까지 표시합니다. 원본과 작성본은 그대로 유지됩니다.</p>
+      <div class="diff-columns">
+        <section><b>Drive 최신 원본</b><pre id="remoteText"></pre></section>
+        <section><b>내 작성본</b><pre id="draftText"></pre></section>
+      </div>
+      <footer><button id="closeCompare">편집기로 돌아가기</button></footer>
+    </dialog>
+    <dialog id="searchDialog" aria-labelledby="searchHeading">
+      <form id="searchForm">
+        <div class="search-row">
+          <h2 id="searchHeading">고급 검색</h2>
+          <button type="button" id="closeSearch" aria-label="닫기">×</button>
+        </div>
+        <label>문서 제목<input id="queryTitle" autofocus placeholder="제목에 포함된 단어" /></label>
+        <label id="driveField">문서 내용<input id="queryBody" placeholder="본문에 포함된 단어" /></label>
+        <label>폴더<input id="queryFolder" list="folderOptions" placeholder="폴더 이름을 입력하거나 선택" /></label>
+        <datalist id="folderOptions"></datalist>
+        <details id="extraFilters">
+          <summary>Drive 정보 · 문서 속성 · 연결</summary>
+          <section>
+            <div id="driveFilters" hidden>
+              <div class="pair">
+                <label>Drive 날짜 기준<select id="driveDate"><option value="modifiedTime">수정일</option><option value="createdTime">생성일</option></select></label>
+                <label>최종 수정자<input id="driveAuthor" placeholder="이름 일부" /></label>
+              </div>
+              <div class="pair">
+                <label>시작일 (한국 시간)<input id="driveFrom" type="date" /></label>
+                <label>종료일 (당일 포함)<input id="driveTo" type="date" /></label>
+              </div>
+            </div>
+            <small id="coverage"></small>
+            <div class="property">
+              <label>Markdown 속성<select id="propertyKey"></select></label>
+              <label>값<input id="propertyValue" placeholder="값에 포함된 단어" disabled /></label>
+            </div>
+            <label>연결 대상<input id="queryLink" placeholder="이 문서를 링크한 페이지 찾기" /></label>
+            <label class="check"><input type="checkbox" id="orphan" />다른 문서와 연결이 없는 문서만</label>
+          </section>
+        </details>
+        <small id="searchNotice" role="status"></small>
+        <footer>
+          <button type="button" id="resetForm">초기화</button>
+          <button type="submit" id="applySearch" class="primary">검색</button>
+        </footer>
+      </form>
+    </dialog>
+    <dialog id="map" aria-labelledby="mapTitle">
+      <div class="map-bar">
+        <div class="map-heading"><b id="mapTitle">연결 그래프</b><span id="graphStats" aria-live="polite"></span></div>
+        <div class="map-tabs" role="group" aria-label="그래프 범위">
+          <button id="whole" aria-pressed="false">전체 문서</button>
+          <button id="near" aria-pressed="true">현재 문서</button>
+        </div>
+        <label class="map-option"><input id="mapOrphans" type="checkbox" checked>고립 문서 표시</label>
+        <button id="mapClose" aria-label="그래프 닫기">×</button>
+      </div>
+      <div class="map-stage">
+        <canvas id="canvas" tabindex="0" aria-label="문서 연결 그래프. 방향키로 문서를 선택하고 Enter로 엽니다."></canvas>
+        <div id="mapTip" role="status" hidden></div>
+        <div id="mapNotice" hidden></div>
+        <div class="map-zoom">
+          <button id="zoomOut" aria-label="축소">−</button><button id="zoomIn" aria-label="확대">＋</button>
+          <button id="fit">화면 맞춤</button>
+        </div>
+      </div>
+      <div class="map-footer">
+        <div id="mapLegend" aria-label="폴더별 색상"></div>
+        <span id="clusterHint" hidden>숫자는 그룹 문서 수, 선 굵기는 그룹 간 연결 수를 나타냅니다.</span>
+      </div>
+    </dialog>
+    <script src="vendor/markdown-it.js"></script>
+    <script src="vendor/js-yaml.min.js"></script>
+    <script src="graph-layout.js"></script>
+    <script src="config.js"></script>
+    <script src="brand.js"></script>
+    <script src="drive.js"></script>
+    <script src="legacy-names.js"></script>
+    <script src="relations.js"></script>
+    <script src="link-repair.js"></script>
+    <script src="video.js"></script>
+    <script src="cross-drive.js"></script>
+    <script src="app.js"></script>
+    <script src="graph.js"></script>
+    <script src="knowledge.js"></script>
+    <script src="editor.js"></script>
+    <script src="draft-history.js"></script>
+    <script src="rich.js"></script>
+    <script src="session.js"></script>
+  </body>
+</html>
