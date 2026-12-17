@@ -1,10 +1,17 @@
-# GD Wiki 사용 안내
+# GD Wiki
+
+**GD Wiki가 사라져도 모든 문서와 첨부파일은 Google Drive에 그대로 남습니다.**
+
+GD Wiki는 팀이 쓰던 Google 공유 드라이브를 위키로 만듭니다. **Google Drive가 유일한 원본 저장소입니다.** 편집한 내용은 원래 Markdown 파일에 바로 저장됩니다. 별도 데이터베이스 없이 운영할 수 있고, 언제든 같은 파일을 다른 편집기에서 열 수 있습니다.
+
+- **기존 폴더와 공유 권한을 그대로 씁니다.** Google 계정으로 로그인하면 팀이 정한 폴더 구조에서 각자 권한이 있는 파일을 읽고 편집할 수 있습니다.
+- **공유 드라이브가 달라도 원본을 연결합니다.** 파일 ID로 문서를 연결하고, 링크를 열 때 대상 문서의 열람 권한을 확인합니다.
+- **문서 사이의 관계를 살펴봅니다.** 백링크로 현재 문서를 인용한 글을 찾고, 지식 그래프로 관련 문서를 탐색합니다.
+- **실행 환경을 선택합니다.** 내 PC에서 Google Drive에 연결하거나 Vercel에 직접 배포할 수 있습니다. Desktop은 오프라인에서도 로컬 Markdown 폴더를 열 수 있습니다.
 
 **[GD Wiki Desktop 다운로드](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki.html)** · [릴리스 노트](https://github.com/BaeJin/gd-wiki/releases/latest) · [English](README.md)
 
 받은 HTML 파일을 Chrome이나 Edge로 열고 **예시 둘러보기**를 누르세요. 설치나 Google 로그인 없이 시작할 수 있습니다.
-
-기존 Markdown 파일을 폴더 그대로 읽고 편집합니다. 화면은 한국어로 제공됩니다.
 
 [![GD Wiki에서 폴더와 전시 기획 문서를 함께 보는 화면](docs/cover-ko.png)](docs/preview.png)
 

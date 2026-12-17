@@ -1,12 +1,19 @@
 # GD Wiki
 
-Read and edit Markdown folders or Google shared drives as a wiki. Files stay in their original location. The interface is currently in Korean.
+**Even if GD Wiki disappears, every document and attachment stays in Google Drive.**
+
+GD Wiki turns your Google shared drives into a team wiki. **Google Drive is the single source of truth.** Edits go straight to the original Markdown files, so you can open them in another editor at any time. No separate database or export is needed.
+
+- **Keep your folders and permissions.** Sign in with Google and use the folder structure and sharing rules your team already has.
+- **Connect documents across shared drives.** Link to the original file by its Drive ID. Each reader needs access to the destination.
+- **Follow the connections.** Backlinks show which notes refer to the current page. The knowledge graph lets you explore related documents.
+- **Choose where to run it.** Connect to Drive from localhost or self-host on Vercel. Desktop also opens local Markdown folders offline.
+
+[한국어 안내](README.ko.md) · [Security and permissions](SECURITY.md) · The interface is in Korean.
 
 **[Download GD Wiki Desktop](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki.html)** · [Release notes](https://github.com/BaeJin/gd-wiki/releases/latest)
 
 Open the downloaded HTML in Chrome or Edge and select **예시 둘러보기** to try the sample. No installation or Google account required.
-
-[한국어 안내](README.ko.md) · [Security and permissions](SECURITY.md)
 
 [![GD Wiki showing linked Markdown notes in a sample exhibition workspace](docs/cover-en.png)](docs/preview.png)
 
