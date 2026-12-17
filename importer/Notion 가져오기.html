@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; img-src data: blob:; style-src 'unsafe-inline'; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>GD Wiki · Notion 가져오기</title>
+<style>
+body{max-width:680px;margin:8vh auto;padding:0 24px;font:16px/1.7 system-ui,sans-serif;color:#17302e}
+strong,a{color:#08796b}h1{font-size:30px;letter-spacing:-.045em;margin:4px 0}p{word-break:keep-all}
+section{border:1px solid #c9e4dd;background:#f4faf8;padding:24px;border-radius:16px;margin:24px 0}
+input{display:block;max-width:100%;margin:12px 0 22px}button{background:#08796b;color:white;border:none;padding:12px 18px;border-radius:8px;font:inherit;cursor:pointer}
+button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}small,details{font-size:13px;color:#466460}summary{cursor:pointer}
+</style></head><body>
+<strong>GD Wiki</strong><h1>Notion 문서를 Markdown으로 변환</h1>
+<p>Notion에서 하위 페이지와 첨부파일을 포함해 HTML로 내보낸 ZIP을 선택하세요. 변환은 이 브라우저에서 진행됩니다.</p>
+<section><label for="zip">Notion HTML ZIP</label><input id="zip" type="file" accept=".zip"><button id="start">저장 폴더 선택 및 변환</button><pre id="status" role="status"></pre></section>
+<p>새 빈 폴더를 선택하세요. 변환 후 문서와 첨부파일, 링크를 확인한 다음 폴더를 Google Drive에 올리거나 GD Wiki Desktop에서 여세요. Notion의 공유 권한은 이전되지 않습니다.</p>
+<small>Adapted from Obsidian Importer 3.2.0 · Copyright (c) 2023 Obsidian · MIT</small>
+<details><summary>라이선스 및 출처</summary><p><a href="LICENSE-importer">Obsidian Importer</a> · <a href="THIRD_PARTY_LICENSES.txt">Third-party notices</a> · <a href="../LICENSE">GD Wiki</a></p></details>
+<script src="engine.js"></script><script src="navigation.js"></script><script src="import.js"></script></body></html>

@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.png binary
 public/vendor/* -text
+importer/engine.js -text
+importer/THIRD_PARTY_LICENSES.txt text eol=lf

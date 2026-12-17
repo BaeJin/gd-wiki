@@ -1,25 +1,24 @@
 # GD Wiki
 
-**Even if GD Wiki disappears, every document and attachment stays in Google Drive.**
+**GD Wiki is an open-source web app for reading and editing Markdown files in Google shared drives as a team wiki.** Sign in with Google, select a shared drive and start linking documents in the folders your team already uses.
 
-GD Wiki turns your Google shared drives into a team wiki. **Google Drive is the single source of truth.** Edits go straight to the original Markdown files, so you can open them in another editor at any time. No separate database or export is needed.
+Google Drive is the single source of truth. Saving in the wiki updates the original file. Drive manages sharing and version history. There is no separate database to run or content to copy into a wiki.
 
-- **Keep your folders and permissions.** Sign in with Google and use the folder structure and sharing rules your team already has.
-- **Connect documents across shared drives.** Link to the original file by its Drive ID. Each reader needs access to the destination.
-- **Follow the connections.** Backlinks show which notes refer to the current page. The knowledge graph lets you explore related documents.
-- **Choose where to run it.** Connect to Drive from localhost or self-host on Vercel. Desktop also opens local Markdown folders offline.
+**Even if GD Wiki disappears, every document and attachment stays in Google Drive.** Open the files in Drive or keep working in any Markdown editor.
 
-[한국어 안내](README.ko.md) · [Security and permissions](SECURITY.md) · The interface is in Korean.
+[Connect Google Drive](#local) · [Deploy for a team](#cloud) · [Download Desktop](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki.html) · [한국어 안내](README.ko.md)
 
-**[Download GD Wiki Desktop](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki.html)** · [Release notes](https://github.com/BaeJin/gd-wiki/releases/latest)
-
-Open the downloaded HTML in Chrome or Edge and select **예시 둘러보기** to try the sample. No installation or Google account required.
+The interface is currently in Korean.
 
 [![GD Wiki showing linked Markdown notes in a sample exhibition workspace](docs/cover-en.png)](docs/preview.png)
 
-## Screenshots
+## How teams use it
 
-Explore the interface with a fictional exhibition team. Select a screenshot to enlarge it.
+Suppose your project notes reference a design guide in another shared drive. Link directly to the guide and leave both files where they are.
+
+- **Update the guide once.** The link opens the same file by its Drive ID, even after a rename.
+- **Keep existing permissions.** Readers confirm before switching drives. A link never grants access to its destination.
+- **Trace related work.** Backlinks show which notes cite the guide. The graph shows how documents connect. An [optional shared index](#optional-tools) extends relationship analysis across the drive.
 
 | Edit a Markdown document | Explore links between notes |
 | --- | --- |
@@ -27,24 +26,23 @@ Explore the interface with a fictional exhibition team. Select a screenshot to e
 
 ## Choose a mode
 
-| Mode | Storage | Start |
+| Goal | Start here | Requirements |
 | --- | --- | --- |
-| Desktop | A folder you select, including synced folders | Open **GD Wiki.html** in desktop Chrome or Edge |
-| Local | Google shared drives | Run a loopback server with your OAuth client ID |
-| Cloud | Google shared drives | Deploy the repository to Vercel with your OAuth credentials |
+| Connect to shared drives from your computer | [Local](#local) | Node.js and a Google OAuth client |
+| Give your team one wiki URL | [Cloud](#cloud) | Vercel and a Google OAuth client |
+| Try the sample or open a folder offline | [Desktop](#desktop) | Desktop Chrome or Edge |
+| Convert a Notion export to Markdown | [Notion Importer](#migrate-from-notion) | A Notion HTML ZIP |
 
-### Desktop
+Local and Cloud connect directly to the Google Drive API. You run the app independently, without installing a Google Workspace Marketplace extension. Both modes list **shared drives** only. Personal My Drive is not listed.
 
-Open the standalone HTML or generate it with Node.js 22+ using `node desktop.cjs`. Open `dist/GD Wiki.html` in Chrome or Edge. No package installation, server or Google sign-in is needed. **예시 둘러보기** opens the sample. **Markdown 폴더 열기** selects a folder. Use **편집** to edit and **원본 저장** to save an existing file. Choose a dedicated folder with at least one UTF-8 .md file.
-
-The standalone app blocks embedded remote content. Relative links work locally. Drive file IDs require Local or Cloud for in-wiki navigation. The browser asks for write access on save. Changes to synced files can propagate to other users. Desktop checks the current local contents before writing, but does not coordinate remote edits. Reselect the folder to pick up added or removed files.
+## Setup
 
 ### Local
 
 1. Enable the Google Drive API in your own Google Cloud project. Configure consent and test users. Create a **Web application** OAuth client. Add `http://localhost` and `http://localhost:8790` as authorized JavaScript origins.
 2. Copy `.env.example` to `.env` and set **GD_CLIENT_ID**. Optionally set **GD_NAME** and **GD_DOMAIN**. Leave Cloud-only values empty.
 3. Run `npm start` with Node.js 22+ and open [localhost](http://localhost:8790). Without a client ID the local server shows the folder picker. Stop with Ctrl+C.
-4. Sign in and choose **＋ 추가하기** to select a shared drive. The initial list is empty. Personal My Drive is not listed. Sign in again when the browser token expires.
+4. Sign in and choose **＋ 추가하기** to select a shared drive. The initial list is empty. Sign in again when the browser token expires.
 
 ### Cloud
 
@@ -63,13 +61,31 @@ Generate a key privately with `node -p "require('node:crypto').randomBytes(32).t
 
 Read [Google's OAuth setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid) and [Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) before offering a hosted service. Publishing source does not supply a shared OAuth client.
 
+### Desktop
+
+Open the [standalone HTML](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki.html) or generate it with Node.js 22+ using `node desktop.cjs`. Open `dist/GD Wiki.html` in Chrome or Edge. No package installation, server or Google sign-in is needed. **예시 둘러보기** opens the sample. **Markdown 폴더 열기** selects a folder. Use **편집** to edit and **원본 저장** to save an existing file. Choose a dedicated folder with at least one UTF-8 .md file.
+
+The standalone app blocks embedded remote content. Relative links work locally. Drive file IDs require Local or Cloud for in-wiki navigation. The browser asks for write access on save. Changes to synced files can propagate to other users. Desktop checks the current local contents before writing, but does not coordinate remote edits. Reselect the folder to pick up added or removed files.
+
+## Migrate from Notion
+
+[Download GD Wiki Importer](https://github.com/BaeJin/gd-wiki/releases/latest/download/GD-Wiki-Importer.html) · [Attribution and licenses](importer/README.md#attribution)
+
+1. Export your Notion pages as HTML with subpages and attachments.
+2. Open the downloaded Importer HTML in Chrome or Edge. Select the ZIP and a new empty output folder.
+3. Check the conversion report, links and attachments. **Notion permissions do not transfer.** Review the destination's sharing settings before uploading the folder to Drive.
+
+The converter runs separately in your browser without Google sign-in. It adapts the MIT-licensed [Obsidian Importer](https://github.com/obsidianmd/obsidian-importer) for GD Wiki.
+
 ## Optional tools
+
+Local and Cloud request full Drive access and app data access. Selecting a drive sets a display preference. Read [Security and permissions](SECURITY.md) before deploying.
 
 - On Windows with Drive for desktop, run `node linker/linker.cjs --drive "SHARED_DRIVE_PATH" --check` for a read-only link check. Review suggested changes first. Never pass credentials in arguments.
 - The wiki runs without a central index. For an optional Windows index, create `.index/config.json` at the shared drive root with `{"refreshMinutes":0}`. Run `node publisher/build.cjs --drive "SHARED_DRIVE_PATH"` to inspect. Only add `--publish` when ready to write shared metadata. Review visibility first.
 
 ## Development
 
-Run `node --test tests/*.test.js` on Windows. For browser tests, run `python -m pip install playwright` and `python -m playwright install chromium` in a Python virtual environment. Build Desktop first, then run individual scripts such as `python tests/desktop_smoke.py`. Tests use synthetic accounts and files. The editor bundle can be rebuilt from editor-build with `npm ci` and `npm run build`.
+Run `node --test tests/*.test.js` on Windows. For browser tests, run `python -m pip install playwright` and `python -m playwright install chromium` in a Python virtual environment. Build Desktop and the [Importer](importer/README.md#build) first, then run individual scripts such as `python tests/desktop_smoke.py`. Tests use synthetic accounts and files. The editor bundle can be rebuilt from editor-build with `npm ci` and `npm run build`.
 
 [MIT](LICENSE) for GD Wiki code. See [third-party notices](THIRD_PARTY.md). Independent project, unaffiliated with Google.
