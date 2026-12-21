@@ -121,9 +121,15 @@ function setupNavigationWidth() {
   });
   window.addEventListener("resize", render);
   render();
-  return () => showMobileNavigation(false);
+  return {
+    showDocumentPane:()=>showMobileNavigation(false),
+    showFolderPane(){
+      if(desktop.matches){closed=false;render()}
+      else showMobileNavigation(true);
+    }
+  };
 }
-const showDocumentPane = setupNavigationWidth();
+const {showDocumentPane,showFolderPane} = setupNavigationWidth();
 const md = window.markdownit({ html: false, linkify: true, breaks: false });
 // Crepe serializes empty paragraphs as a standalone break. Keep arbitrary HTML disabled.
 md.core.ruler.after("inline","empty-paragraph",state=>{
@@ -163,9 +169,7 @@ function indexFiles() {
 let tree;
 function buildTree() {
   const top = { children: new Map() };
-  for (const e of entries) {
-    if (!isMD(e)) continue;
-    const path = e.path.replace(/\.md$/i, "");
+  function branch(path) {
     const parts = path.split("/");
     let prefix = "", node = top, parentNode;
     for (const part of parts) {
@@ -176,6 +180,11 @@ function buildTree() {
       node = node.children.get(key);
       prefix = key + "/";
     }
+    return {node,parentNode};
+  }
+  for (const e of entries) {
+    if (!isMD(e)) continue;
+    const {node,parentNode}=branch(e.path.replace(/\.md$/i,""));
     // Prefer exact sibling names. Never pick a duplicate by list order.
     if (node.page || node.ambiguous) {
       const addLeaf = page => parentNode.children.set(Symbol(), {
@@ -188,6 +197,16 @@ function buildTree() {
     } else node.page = e;
   }
   LegacyNames.pairPages(top);
+  // Include real empty folders, without exposing attachment-only directories
+  // or using legacy name matching to decide which Drive folder to write to.
+  if(mode==="cloud" && info?.folders){
+    const occupied=new Set(info.rows.map(row=>row.parents?.[0]));
+    const policy=info.configData && makeRelations.policy(info.configData);
+    for(const [path,dir] of info.folders){
+      if(!dir || occupied.has(dir.id) || (policy && !policy.allows(path,true)))continue;
+      branch(path).node.emptyFolder=true;
+    }
+  }
   return top;
 }
 // Use the same visible folder/page pairs as the navigation, even during search.
@@ -287,9 +306,7 @@ function documentActions(){
   const link=$("driveShortcut"),more=$("docMore");
   link.hidden=!webUrl || !current;
   $("shareDoc").hidden=link.hidden;
-  $("shareDoc").disabled=busy;
-  if(link.hidden)link.removeAttribute("href");
-  else link.href=wikiRelations.driveUrl(current.id);
+  $("shareDoc").disabled=link.disabled=busy;
   more.hidden=!current;
   if(!current)closeDocMenu();
   const label=current?"하위 문서 만들기":"새 문서";
@@ -311,22 +328,32 @@ new ResizeObserver(([entry])=>{
 function documentUrl(id){
   return webUrl+"&doc="+encodeURIComponent(id);
 }
+function folderUrl(id){
+  return webUrl+"&folder="+encodeURIComponent(id);
+}
 let shareTimer;
-$("shareDoc").onclick=async()=>{
-  if(!current || !webUrl || busy)return;
-  const url=documentUrl(current.id);
+async function copyLink(url,service){
+  const drive=project;
   clearTimeout(shareTimer);
   $("shareNotice").hidden=true;
   try{
     await navigator.clipboard.writeText(url);
+    $("shareNotice").textContent=service+" 링크를 복사했습니다.";
     $("shareNotice").hidden=false;
     shareTimer=setTimeout(()=>{$("shareNotice").hidden=true},2500);
   }catch{
-    if(!current || url!==documentUrl(current.id) || document.body.classList.contains("locked"))return;
+    if(project!==drive || document.body.classList.contains("locked"))return;
+    $("shareTitle").textContent=service+" 링크 복사";
     $("shareUrl").value=url;
     $("shareDialog").showModal();
     $("shareUrl").select();
   }
+}
+$("shareDoc").onclick=()=>{
+  if(current && webUrl && !busy)void copyLink(documentUrl(current.id),brandName);
+};
+$("driveShortcut").onclick=()=>{
+  if(current && webUrl && !busy)void copyLink(wikiRelations.driveUrl(current.id),"Google Drive");
 };
 $("docMore").onclick=()=>{
   if(!$("docMenu").hidden)return closeDocMenu();
@@ -375,7 +402,8 @@ $("files").addEventListener("scroll",closeFolderMenu);
 function addFolderMenu(row,dir){
   const fragment=$("folderActions").content.cloneNode(true);
   const more=fragment.querySelector(".folder-more"), menu=fragment.querySelector(".folder-menu");
-  const create=menu.querySelector("button"), link=menu.querySelector("a");
+  const create=menu.querySelector("button");
+  const newFolder=menu.querySelector(".new-folder");
   more.title=dir.name+" · 폴더 메뉴";
   more.setAttribute("aria-label",more.title);
   more.popoverTargetElement=menu;
@@ -384,18 +412,29 @@ function addFolderMenu(row,dir){
     if(event.newState!=="open")return;
     const rect=more.getBoundingClientRect();
     menu.style.left=Math.max(8,Math.min(rect.right-230,innerWidth-238))+"px";
-    const above=innerHeight-rect.bottom<115 && rect.top>115;
+    const above=innerHeight-rect.bottom<205 && rect.top>205;
     menu.style.top=above?"auto":rect.bottom+3+"px";
     menu.style.bottom=above?innerHeight-rect.top+3+"px":"auto";
-    create.disabled=busy || syncing;
+    create.disabled=newFolder.disabled=busy || syncing;
   };
-  create.hidden=wikiConfig.readOnly;
+  create.hidden=newFolder.hidden=wikiConfig.readOnly;
+  newFolder.onclick=()=>{
+    menu.hidePopover();
+    void Editor.child(dir,null,"",{makeFolder:true});
+  };
   create.onclick=()=>{
     menu.hidePopover();
     void Editor.child(dir);
   };
-  link.href="https://drive.google.com/drive/folders/"+encodeURIComponent(dir.id);
-  link.onclick=()=>menu.hidePopover();
+  menu.querySelector(".copy-drive").onclick=()=>{
+    menu.hidePopover();
+    void copyLink("https://drive.google.com/drive/folders/"+encodeURIComponent(dir.id),"Google Drive");
+  };
+  menu.querySelector(".copy-wiki span").textContent=brandName+" 링크 복사";
+  menu.querySelector(".copy-wiki").onclick=()=>{
+    menu.hidePopover();
+    void copyLink(folderUrl(dir.id),brandName);
+  };
   row.append(fragment);
 }
 function leafRow(e) {
@@ -443,7 +482,7 @@ function showChildren(){
 const branchState = new Map();
 function drawBranch(branch, container) {
   for (const item of branch.children.values()) {
-    if (!item.children.size) {
+    if (!item.children.size && (!item.emptyFolder || item.page)) {
       if(item.page)container.append(leafRow(item.page));
       continue;
     }
@@ -452,7 +491,12 @@ function drawBranch(branch, container) {
       (item.page?.id === homeDoc?.id && !!item.page || current?.path.startsWith(item.key + "/"));
     function populate(open) {
       if (!open) children.replaceChildren();
-      else if (!children.childElementCount) drawBranch(item, children);
+      else if(!children.childElementCount && !item.children.size){
+        const hint=document.createElement("div");
+        hint.className="empty-folder";
+        hint.textContent="빈 폴더";
+        children.append(hint);
+      }else if (!children.childElementCount) drawBranch(item, children);
     }
     if (item.page) {
       const row = document.createElement("div");
@@ -476,6 +520,8 @@ function drawBranch(branch, container) {
       button.textContent = item.name;
       button.title = "문서 열기 · " + item.page.path;
       button.setAttribute("aria-label", item.name + " 문서 열기");
+      const dir=mode==="cloud" && info?.folders?.get(item.key);
+      if(dir)button.dataset.folderId=dir.id;
       row.append(arrow, button);
       container.append(row, children);
       toggle(!!expanded);
@@ -490,7 +536,10 @@ function drawBranch(branch, container) {
       group.append(heading, children);
       wrapper.append(group);
       const dir=mode==="cloud" && info?.folders?.get(item.key);
-      if(dir)addFolderMenu(wrapper,dir);
+      if(dir){
+        heading.dataset.folderId=dir.id;
+        addFolderMenu(wrapper,dir);
+      }
       container.append(wrapper);
       group.open = !!expanded;
       group.ontoggle = () => {
@@ -501,6 +550,34 @@ function drawBranch(branch, container) {
       populate(group.open);
     }
   }
+}
+function revealFolder(id){
+  const target=[...info.folders.values()].find(dir=>dir?.id===id);
+  if(target){
+    // Match the ID against visible branches, never an unrelated same-name path.
+    tree ??= buildTree();
+    let node=tree, prefix="";
+    const keys=[];
+    for(const part of target.path.split("/")){
+      prefix=prefix?prefix+"/"+part:part;
+      node=node.children.get(prefix);
+      if(!node)break;
+      keys.push(prefix);
+    }
+    if(node){
+      for(const key of keys)branchState.set(key,true);
+      showFolderPane();
+      files();
+      const row=$("files").querySelector('[data-folder-id="'+CSS.escape(id)+'"]');
+      if(row){
+        row.classList.add("shared-folder");
+        row.focus({preventScroll:true});
+        row.scrollIntoView({block:"center",inline:"nearest"});
+        return;
+      }
+    }
+  }
+  Editor.status("공유받은 폴더를 찾을 수 없습니다. 위치와 접근 권한을 확인하세요.",true);
 }
 function files() {
   const q = tidy($("filter").value.trim()),
@@ -734,7 +811,8 @@ function controls() {
 function discard() {
   return !changed || confirm("저장하지 않은 수정 내용을 닫을까요?");
 }
-function reset(e, data, remember = true) {
+function reset(e, data, remember = true, folderId = "") {
+  $("files").querySelector(".shared-folder")?.classList.remove("shared-folder");
   if(current?.id!==e.id || version!==data.version || base!==data.body)DraftHistory.clear();
   Editor.status();
   current = e;
@@ -752,7 +830,8 @@ function reset(e, data, remember = true) {
   showPath(e);
   if (mode === "cloud") {
     const next = documentUrl(e.id);
-    if (history.state?.doc && history.state.doc !== e.id)
+    if(folderId)history.replaceState({folder:folderId},"",folderUrl(folderId));
+    else if (history.state?.folder || (history.state?.doc && history.state.doc !== e.id))
       history.pushState({ doc: e.id }, "", next);
     else history.replaceState({ doc: e.id }, "", next);
   }

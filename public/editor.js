@@ -92,14 +92,17 @@ const Editor = (() => {
     e.preventDefault();
     const input=$("newName");
     input.setCustomValidity("");
-    const name=input.value.trim().replace(/\.md$/i,"").trim();
-    const path=destination?.prefix+name+".md";
     if(!destination)return;
+    const {prefix,makeFolder}=destination;
+    const name=makeFolder?input.value.trim():input.value.trim().replace(/\.md$/i,"").trim();
+    const path=prefix+name;
     if(!name || /^[.]|[\\/:*?"<>|#\[\]]/.test(name) || name.endsWith("."))
-      input.setCustomValidity("유효한 문서 이름을 입력하세요.");
-    else if(byPath.has(tidy(path)))
+      input.setCustomValidity(makeFolder?"유효한 폴더 이름을 입력하세요.":"유효한 문서 이름을 입력하세요.");
+    else if(makeFolder && info.folders.has(path))
+      input.setCustomValidity("같은 이름의 폴더가 이미 있습니다.");
+    else if(byPath.has(tidy(path+".md")))
       input.setCustomValidity("같은 이름의 문서가 이미 있습니다.");
-    else if(info?.configData && !makeRelations.policy(info.configData).allows(path))
+    else if(info?.configData && !makeRelations.policy(info.configData).allows(makeFolder?path:path+".md"))
       input.setCustomValidity("현재 위키의 표시 범위 밖입니다.");
     if(!input.reportValidity())return;
     input.value=name;
@@ -107,23 +110,27 @@ const Editor = (() => {
   };
   $("newName").oninput=e=>e.target.setCustomValidity("");
   $("cancelCreate").onclick=()=>$("createDialog").close();
-  async function child(source=current,insert=null,seed=""){
+  async function child(source=current,insert=null,seed="",{makeFolder=false}={}){
     if(busy || syncing || mode!=="cloud" || wikiConfig.readOnly || !Drive.active ||
        (insert && (!editing || stale || !canEdit)))return;
     const input=$("newName"),dialog=$("createDialog");
     const folder=source?.mimeType==="application/vnd.google-apps.folder";
     const parentId=folder?source.id:project;
     const prefix=folder?source.path+"/":source?.path.slice(0,source.path.lastIndexOf("/")+1)||"";
-    $("createTitle").textContent=source?"하위 문서 만들기":"새 문서";
+    if(makeFolder && !folder)return;
+    $("newNameLabel").textContent=makeFolder?"폴더 이름":"문서 이름";
+    $("confirmCreate").textContent=makeFolder?"폴더 만들기":"문서 만들기";
+    input.placeholder=makeFolder?"예: 회의 자료":"예: 주간 회의록";
+    $("createTitle").textContent=makeFolder?"하위 폴더 만들기":source?"하위 문서 만들기":"새 문서";
     input.value=seed;
     input.setCustomValidity("");
     let target;
     try{
       if(source && !folder)target=Drive.childLocation(info.rows,source);
     }catch(e){status(e.message,true);message(e.message);return}
-    destination={prefix:prefix+(target?target.name+"/":"")};
+    destination={makeFolder,prefix:prefix+(target?target.name+"/":"")};
     $("targetFolder").textContent="저장 위치 · "+$("projectName").textContent.trim()+" / "+(destination.prefix.slice(0,-1)||"최상위");
-    $("createHint").textContent=
+    $("createHint").textContent=makeFolder?"선택한 위치에 빈 폴더를 만듭니다.":
       (target && !target.dir?"상위 문서와 같은 이름의 폴더를 먼저 만듭니다. ":"")+
       (insert?"새 문서를 즉시 만들고 본문에 링크를 넣습니다. 편집을 취소해도 파일은 남습니다.":
        target?"부모 본문은 그대로 두고 하단 목록에 표시합니다.":"이 폴더에 Markdown 파일을 만듭니다.");
@@ -135,33 +142,39 @@ const Editor = (() => {
       if(!await confirmed)return;
       const name=input.value;
       if(target)dir=await Drive.childFolder(project,source,target.dir);
-      else if(folder){
+      else if(folder && !makeFolder){
         const live=await Drive.meta(source.id);
         if(live.trashed || live.name!==source.name || live.parents?.[0]!==source.parents[0] || live.mimeType!==source.mimeType)
           throw Error("폴더가 변경되었습니다. 동기화 후 다시 시도하세요.");
       }
-      created=await Drive.create(dir?.id||parentId,name+".md","text/markdown","# "+name+"\n\n");
-      const row=await Drive.meta(created.id);
-      if(row.trashed || row.name!==name+".md" || row.parents?.[0]!== (dir?.id||parentId))
+      created=makeFolder?await Drive.createFolder(project,source,name):await Drive.create(dir?.id||parentId,name+".md","text/markdown","# "+name+"\n\n");
+      const row=makeFolder?created:await Drive.meta(created.id);
+      if(!row.id || row.trashed || row.name!==(makeFolder?name:name+".md") || row.parents?.[0]!== (dir?.id||parentId))
         throw Error("새 파일의 위치를 확인하세요.");
       const {rows,entries:previous,linkTargets,home,...settings}=info;
       const added=dir&&!target.dir?[dir,row]:[row];
       const next=Drive.assemble(project,rows.concat(added),settings.configData && makeRelations.policy(settings.configData),settings);
-      if(next.entries.length!==previous.length+1 || !next.entries.some(x=>x.id===created.id))
+      if(makeFolder && next.folders.get(prefix+name)?.id!==created.id)
+        throw Error("새 폴더의 위치를 확인하세요.");
+      if(!makeFolder && (next.entries.length!==previous.length+1 || !next.entries.some(x=>x.id===created.id)))
         throw Error("새 문서가 현재 위키에 표시되지 않습니다.");
       const known=new Set(rows.map(x=>x.id));
       next.linkTargets.push(...linkTargets.filter(x=>!known.has(x.id)));
       info=next;
       installList(next.entries);
-      Knowledge.registerCreated(byId.get(created.id));
+      if(!makeFolder)Knowledge.registerCreated(byId.get(created.id));
       void saveList();
       if(source)branchState.set(folder?source.path:source.path.slice(0,-3),true);
       files();
+      if(makeFolder){
+        notifyFile("‘"+name+"’ 하위 폴더를 만들었습니다.");
+        return;
+      }
       if(insert)insert(name,wikiRelations.driveUrl(created.id));
       showChildren();
       if(editing)status(insert?"하위 문서를 만들었습니다. 부모 문서의 링크는 원본 저장 시 반영됩니다.":"하위 문서를 만들었습니다.");
     }catch(e){
-      const hint=created?"파일이 생성되었습니다. 동기화 후 확인하세요. ":dir&&!target?.dir?"새 폴더가 생성되었습니다. 동기화 후 확인하세요. ":"";
+      const hint=created?(makeFolder?"폴더를 만들었습니다. 동기화 후 확인하세요. ":"파일을 만들었습니다. 동기화 후 확인하세요. "):dir&&!target?.dir?"새 폴더가 생성되었습니다. 동기화 후 확인하세요. ":"";
       status(hint+e.message,true);message(hint+e.message);return;
     }finally{busy=false;controls()}
     if(created && !editing && byId.has(created.id)){

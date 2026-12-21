@@ -157,9 +157,10 @@ if __name__ == '__main__':
     assert p.evaluate('window.loginScope')=='openid email https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/drive.appdata'
     assert p.evaluate('window.logins')==1
     wait("()=>current?.id==='note' && !busy && !document.getElementById('edit').disabled")
-    assert p.locator('#driveShortcut').get_attribute('href')=='https://drive.google.com/open?id=note'
-    assert p.locator('#driveShortcut').get_attribute('target')=='_blank'
     p.evaluate("()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async url=>{window.copied=url}}})")
+    click('driveShortcut')
+    assert p.evaluate('window.copied')=='https://drive.google.com/open?id=note'
+    assert 'Google Drive' in p.inner_text('#shareNotice')
     click('shareDoc')
     assert p.evaluate('window.copied')==origin+'/?project=work&doc=note'
     assert p.is_visible('#shareNotice') and not writes
@@ -804,9 +805,9 @@ https://www.youtube.com/shorts/12345678901
     more=p.locator('.folder-more[aria-label="일반 폴더 · 폴더 메뉴"]')
     more.click(timeout=3000)
     menu=p.locator('.folder-menu:popover-open')
-    link=menu.get_by_role('link',name='Google Drive에서 원본 열기')
-    assert link.is_visible() and link.get_attribute('href')=='https://drive.google.com/drive/folders/plain'
-    assert link.get_attribute('target')=='_blank'
+    link=menu.get_by_role('button',name='Google Drive 링크 복사')
+    wiki=menu.get_by_role('button',name='GD Wiki 링크 복사')
+    assert link.is_visible() and wiki.is_visible()
     assert menu.evaluate('el=>el.getBoundingClientRect().right<=innerWidth && el.scrollWidth<=el.clientWidth')
     p.keyboard.press('Escape')
     assert not menu.count()
@@ -815,11 +816,11 @@ https://www.youtube.com/shorts/12345678901
     wait("()=>document.querySelector('#navigation').getBoundingClientRect().left===0")
     more.click()
     assert menu.evaluate('el=>el.getBoundingClientRect().right<=innerWidth && el.getBoundingClientRect().bottom<=innerHeight')
-    p.context.route('https://drive.google.com/**',lambda route:route.fulfill(body='Mock Drive'))
-    with p.context.expect_page(timeout=3000) as popup:
-        link.click()
-    assert popup.value.url=='https://drive.google.com/drive/folders/plain'
-    popup.value.close()
+    link.click()
+    assert p.evaluate('window.copied')=='https://drive.google.com/drive/folders/plain'
+    more.click()
+    wiki.click()
+    assert p.evaluate('window.copied')==origin+'/?project=work&folder=plain'
     assert not menu.count() and p.input_value('#source')==draft
     click('navEdge')
     p.set_viewport_size(dict(width=1280,height=800))
@@ -830,6 +831,65 @@ https://www.youtube.com/shorts/12345678901
     click('confirmCreate')
     wait('()=>!busy')
     assert rows['created'+str(len(writes))]['parents']==['plain']
+    assert p.input_value('#source')==draft
+    def subfolder(parent,name):
+        parent.click(timeout=3000)
+        menu.get_by_role('button',name='하위 폴더 만들기').click(timeout=3000)
+        assert p.inner_text('#createTitle')=='하위 폴더 만들기'
+        assert p.inner_text('#newNameLabel')=='폴더 이름'
+        p.fill('#newName',name)
+        click('confirmCreate')
+    before=len(writes)
+    rows['plain']['capabilities']['canAddChildren']=False
+    subfolder(more,'권한 확인')
+    wait('()=>!busy')
+    assert len(writes)==before and '권한' in p.inner_text('#writeStatus')
+    rows['plain']['capabilities']['canAddChildren']=True
+    subfolder(more,'빈 하위 폴더')
+    wait('()=>!busy')
+    directory='folder'+str(len(writes))
+    assert len(writes)==before+1 and rows[directory]['parents']==['plain'],p.inner_text('#writeStatus')
+    assert rows[directory]['name']=='빈 하위 폴더' and rows[directory]['mimeType']==folder
+    assert not any(v['parents']==[directory] for v in rows.values())
+    assert p.input_value('#source')==draft
+    empty=p.locator('.folder-more[aria-label="빈 하위 폴더 · 폴더 메뉴"]')
+    empty.wait_for(timeout=3000)
+    subfolder(more,'빈 하위 폴더')
+    assert p.is_visible('#createDialog') and len(writes)==before+1
+    click('cancelCreate')
+    wait('()=>!busy')
+    empty.click()
+    wiki.click()
+    address=p.evaluate('window.copied')
+    assert address==origin+'/?project=work&folder='+directory
+    recipient=b.new_page(viewport={'width':390,'height':800})
+    recipient.route('**/*',serve)
+    recipient.on('pageerror',lambda e:errors.append(str(e)))
+    recipient.goto(address)
+    recipient.wait_for_function("()=>!busy && !syncing && current",timeout=6500)
+    assert recipient.url==address,recipient.url
+    assert recipient.locator('#files .shared-folder').inner_text()=='빈 하위 폴더'
+    assert recipient.locator('#navigation').evaluate('el=>!el.inert')
+    assert recipient.locator('#files .empty-folder').is_visible()
+    recipient.route('**/config.js',lambda route:route.fulfill(content_type='text/javascript',body='window.wikiConfig={name:"Team Journal",clientId:"mock-client",domain:"example.org",serverSession:true,readOnly:false};'))
+    recipient.route('**/files/prefs?*',lambda route:route.fulfill(json={'format':1,'driveIds':[]},headers={'Access-Control-Allow-Origin':origin}))
+    recipient.reload()
+    recipient.locator('#crossGo').click(timeout=5000)
+    recipient.wait_for_function("()=>!busy && !syncing && current",timeout=6500)
+    assert recipient.url==address and recipient.locator('#files .shared-folder').inner_text()=='빈 하위 폴더'
+    recipient.locator('.folder-more[aria-label="빈 하위 폴더 · 폴더 메뉴"]').click(timeout=3000)
+    recipient.evaluate("()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.copied=url}}})")
+    recipient.get_by_role('button',name='Team Journal 링크 복사',exact=True).click(timeout=3000)
+    assert recipient.evaluate('window.copied')==address and 'Team Journal' in recipient.inner_text('#shareNotice')
+    recipient.close()
+    empty.click()
+    menu.get_by_role('button',name='하위 문서 만들기').click()
+    assert p.inner_text('#newNameLabel')=='문서 이름'
+    assert '일반 폴더/빈 하위 폴더' in p.inner_text('#targetFolder')
+    p.fill('#newName','첫 문서')
+    click('confirmCreate')
+    wait('()=>!busy')
+    assert rows['created'+str(len(writes))]['parents']==[directory]
     assert p.input_value('#source')==draft
     # Stale folder inventory and revoked Drive permissions must not write anything.
     before=len(writes)

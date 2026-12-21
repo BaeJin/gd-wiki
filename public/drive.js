@@ -692,6 +692,24 @@ const Drive = (() => {
       throw Error("동일하거나 비슷한 이름의 문서·폴더가 있거나 문서 위치가 바뀌었습니다. Drive에서 확인하세요.");
     return {parent,name,dir:dirs[0]};
   }
+  function postFolder(parent,name){
+    return json("files?supportsAllDrives=true&fields=id,name,parents,mimeType,version",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,parents:[parent],mimeType:folder})
+    });
+  }
+  async function createFolder(driveId,dir,name){
+    if(config.readOnly || !/^[\w-]+$/.test(dir.id) || !name || /[\/]/.test(name) || name.startsWith("."))
+      throw Error("폴더 위치와 이름을 확인하세요.");
+    const siblings=await list(driveId,"'"+dir.id+"' in parents and trashed = false");
+    if(siblings.some(e=>tidy(e.name)===tidy(name) || tidy(e.name)===tidy(name+".md")))
+      throw Error("같은 이름의 파일이나 폴더가 있습니다.");
+    const live=await meta(dir.id);
+    if(live.trashed || live.mimeType!==folder || live.name!==dir.name || live.parents?.[0]!==dir.parents[0])
+      throw Error("폴더가 변경되었습니다. 동기화 후 다시 시도하세요.");
+    if(!live.capabilities?.canAddChildren)throw Error("Drive에서 하위 폴더를 만들 권한이 없습니다.");
+    return postFolder(dir.id,name);
+  }
   async function childFolder(driveId,doc,expected) {
     if(config.readOnly)throw Error("읽기 전용입니다.");
     const parent=doc.parents[0];
@@ -700,10 +718,7 @@ const Drive = (() => {
     if(dir?.id!==expected?.id)throw Error("하위 폴더가 변경되었습니다. 동기화 후 다시 시도하세요.");
     if(dir)return dir;
     if(!await canCreate(parent))throw Error("Drive에서 하위 폴더를 만들 권한이 없습니다.");
-    const row=await json("files?supportsAllDrives=true&fields=id,name,parents,mimeType,version",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name,parents:[parent],mimeType:folder})
-    });
+    const row=await postFolder(parent,name);
     if(!row.id || (await inspect()).dir?.id!==row.id)
       throw Error("생성한 하위 폴더를 확인할 수 없습니다. 동기화 후 확인하세요.");
     return row;
@@ -817,7 +832,7 @@ const Drive = (() => {
 
   return {
     trashDocument, restoreDocument, renamePlan, rename, childLocation, childFolder,
-    canCreate,
+    canCreate, createFolder,
     create,
     login,
     logout,

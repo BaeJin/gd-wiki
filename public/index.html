@@ -590,7 +590,6 @@
       .doc-extra { position:relative; }
       .doc-actions > .doc-icon span, .doc-extra:not(:has(#docMenu > :not([hidden]))) { display:none; }
       #graph svg, #create svg { width:20px; height:20px; }
-      #docMenu #driveShortcut img { width:20px; height:20px; }
       #docMenu .doc-icon { height:auto; font-size:14px; color:#243d37; }
       #docMenu { position:absolute; z-index:5; right:0; top:calc(100% + 5px); padding:5px; border:1px solid #dce6e3; background:white; box-shadow:0 6px 22px #163b3520; border-radius:10px; }
       #deleteDoc { color:#ac302b; }
@@ -653,6 +652,10 @@
         #files .folder-row:has(> details > summary:hover) > .folder-more,
         #files .folder-row > .folder-more:is(:hover,:focus,[aria-expanded=true]) { opacity:1; }
       }
+      #files .shared-folder { background:#dcf2ed; color:#065f52; border-radius:6px; }
+      #files .folder-menu .copy-wiki span { overflow-wrap:anywhere; }
+      #files .folder-menu .copy-drive { border-top:1px solid #e6eeeb; margin-top:3px; }
+      #files .empty-folder { padding:5px 10px; font-size:13px; color:#647974; }
       #files .folder-menu {
         position:fixed; inset:auto; margin:0; width:min(230px,calc(100vw - 16px)); padding:5px;
         border:1px solid #dce6e3; border-radius:10px; background:white; box-shadow:0 6px 22px #163b3520;
@@ -1218,9 +1221,9 @@
         <div class="top">
           <nav id="path" aria-label="문서 경로"></nav>
           <div class="doc-actions">
-            <a id="driveShortcut" class="doc-icon" hidden target="_blank" rel="noopener noreferrer" title="Google Drive에서 원본 열기 (새 탭)" aria-label="Google Drive에서 원본 열기 (새 탭)">
-              ↗ <span>Google Drive에서 원본 열기</span>
-            </a>
+            <button id="driveShortcut" type="button" class="doc-icon" hidden title="Google Drive 링크 복사" aria-label="Google Drive 링크 복사">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>Google Drive 링크 복사</span>
+            </button>
             <button id="shareDoc" type="button" class="doc-icon" hidden title="공유하기 · GD Wiki 링크 복사" aria-label="공유하기 · GD Wiki 링크 복사">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>
             </button>
@@ -1343,7 +1346,9 @@
       <button type="button" class="folder-more" aria-expanded="false">⋯</button>
       <div class="folder-menu" popover="auto">
         <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8L14 2.5ZM14 3v5h5M9 14h6m-3-3v6"/></svg>하위 문서 만들기</button>
-        <a target="_blank" rel="noopener noreferrer">↗ Google Drive에서 원본 열기</a>
+        <button type="button" class="new-folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM9 13.5h6M12 10.5v6"/></svg>하위 폴더 만들기</button>
+        <button type="button" class="copy-drive"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>Google Drive 링크 복사</button>
+        <button type="button" class="copy-wiki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg><span>GD Wiki 링크 복사</span></button>
       </div>
     </template>
     <div id="notices">
@@ -1358,7 +1363,7 @@
       <form method="dialog">
         <h2 id="shareTitle">문서 링크 복사</h2>
         <p>브라우저에서 자동 복사를 허용하지 않았습니다. 아래 링크를 직접 복사하세요.</p>
-        <input id="shareUrl" aria-label="GD Wiki 문서 링크" readonly autofocus />
+        <input id="shareUrl" aria-label="복사할 링크" readonly autofocus />
         <footer><button>닫기</button></footer>
       </form>
     </dialog>
@@ -1377,7 +1382,7 @@
       <form id="createForm">
         <h2 id="createTitle">새 문서</h2>
         <p id="targetFolder"></p>
-        <label>문서 이름<input id="newName" required maxlength="180" autocomplete="off" placeholder="예: 주간 회의록" /></label>
+        <label><span id="newNameLabel">문서 이름</span><input id="newName" required maxlength="180" autocomplete="off" placeholder="예: 주간 회의록" /></label>
         <p id="createHint">이 폴더에 Markdown 파일을 만듭니다.</p>
         <footer><button id="cancelCreate" type="button">취소</button><button class="primary" id="confirmCreate">문서 만들기</button></footer>
       </form>

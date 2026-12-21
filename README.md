@@ -24,6 +24,15 @@ Suppose your project notes reference a design guide in another shared drive. Lin
 | --- | --- |
 | [![Edit a Markdown document](docs/editor.png)](docs/editor.png) | [![Explore links between notes](docs/graph.png)](docs/graph.png) |
 
+### Create folders and share links
+
+When connected to a shared drive in Local or Cloud mode, open **⋯** next to a folder and choose **하위 폴더 만들기** to create an empty subfolder. It appears in the navigation tree immediately. Use its menu to create the first document.
+
+- **GD Wiki 링크 복사** copies a link that expands the folder in the wiki. For a document, use the share icon in its header.
+- **Google Drive 링크 복사** copies the original folder or file URL. For a document, use the copy icon or the **⋯** menu.
+
+Wiki links use the current installation’s address. Local links point to localhost, so use a shared Cloud deployment or copy the Drive link when sending a link to teammates. Neither action changes Drive permissions.
+
 ## Choose a mode
 
 | Goal | Start here | Requirements |

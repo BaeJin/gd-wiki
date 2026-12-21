@@ -60,6 +60,12 @@ async function login(automatic = false) {
     const params = new URLSearchParams(location.search);
     const linked = projectList.find(e => e.id === params.get("project"));
     const first = selectedProjects()[0];
+    if(!linked && params.has("folder") && params.has("project")){
+      showWelcome();
+      $("welcomeTitle").textContent="공유받은 폴더를 열 수 없습니다.";
+      $("welcomeText").textContent="현재 계정의 공유 드라이브 접근 권한과 링크를 확인하세요.";
+      return;
+    }
     if (linked && !savedDriveIds.includes(linked.id)) {
       showWelcome({item:linked, doc:params.get("doc") || ""});
       return;
@@ -227,7 +233,10 @@ async function connect(requested = project, jump = null) {
     $("projects").value = project;
     return;
   }
-  const direct = jump?.id || initialFile || (requested === project ? current?.id : "");
+  const params=new URLSearchParams(location.search);
+  const folderId=requested && params.get("project")===requested && !params.get("doc") && !jump?.id
+    ? params.get("folder") || "" : "";
+  const direct = jump?.id || initialFile || (requested === project && !folderId ? current?.id : "");
   if (requested) {
     if (!projectList.some(item=>item.id===requested)) return;
     pendingLink = null;
@@ -260,7 +269,7 @@ async function connect(requested = project, jump = null) {
       );
       restored =
         initial &&
-        Array.isArray(cached?.rows) &&
+        !folderId && Array.isArray(cached?.rows) &&
         !!cached.cursor &&
         cached.rows.length > 0;
       progress(restored ? "저장된 목록 여는 중…" : "Drive 목록 준비 중…");
@@ -314,7 +323,7 @@ async function connect(requested = project, jump = null) {
       if (restored) files();
       const data = jump && first.id === jump.id ? jump.data : await Knowledge.openBody(first);
       cachedPage = !!data.cached;
-      reset(first, data, false);
+      reset(first, data, false, folderId);
     } else {
       files();
       message(emptyMessage());
@@ -361,6 +370,10 @@ async function connect(requested = project, jump = null) {
     controls();
     progress("");
     $("graph").disabled = !current;
+    if(installed && folderId){
+      history.replaceState({folder:folderId},"",folderUrl(folderId));
+      revealFolder(folderId);
+    }
   }
   if (failed || !installed) return;
   if (restored) {
@@ -627,7 +640,8 @@ function showWelcome(link = null) {
   pendingLink = link;
   document.body.classList.add("no-project");
   $("driveWelcome").hidden = false;
-  $("welcomeTitle").textContent = link ? "공유받은 문서를 열까요?" : "첫 공유 드라이브를 추가하세요";
+  const folderLink=link && !link.doc && new URLSearchParams(location.search).has("folder");
+  $("welcomeTitle").textContent = folderLink ? "공유받은 폴더를 열까요?" : link ? "공유받은 문서를 열까요?" : "첫 공유 드라이브를 추가하세요";
   $("welcomeText").textContent = link ? "‘"+link.item.label+"’ 드라이브를 이번만 열거나 내 목록에 추가할 수 있습니다."
     : "위키에서 자주 쓰는 드라이브만 골라 보세요.\n선택한 목록은 내 Google 계정에 저장됩니다.";
   $("welcomeAdd").textContent = link ? "열기 방법 선택" : "＋ 공유 드라이브 추가";
@@ -795,6 +809,10 @@ window.addEventListener("popstate", () => {
     }
     initialFile = params.get("doc");
     $("projects").value = requested;
+    connect(requested);
+    return;
+  }
+  if(requested===project && params.get("folder") && !params.get("doc")){
     connect(requested);
     return;
   }
